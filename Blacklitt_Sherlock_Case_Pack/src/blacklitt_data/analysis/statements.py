@@ -135,6 +135,41 @@ def _clean(value: Any) -> Any:
 def extract_statements(pdf_path: Path, output_dir: Path) -> dict[str, Any]:
     """Run the Indian Schedule III extractor and persist a cited truth table."""
     output_dir.mkdir(parents=True, exist_ok=True)
+    from .full_statements import extract_full_statement_facts
+
+    full_facts = extract_full_statement_facts(pdf_path, FALLBACK_ROWS)
+    full_coverage = {(fact["scope"], fact["statement"]) for fact in full_facts}
+    required_coverage = {
+        (scope, statement)
+        for scope in ("standalone", "consolidated")
+        for statement in ("balance_sheet", "profit_and_loss", "cash_flow")
+    }
+    if full_coverage == required_coverage and len(full_facts) >= 60:
+        from pypdf import PdfReader
+
+        summaries = {}
+        for statement in ("balance_sheet", "profit_and_loss", "cash_flow"):
+            statement_facts = [fact for fact in full_facts if fact["statement"] == statement]
+            summaries[statement] = {
+                "pages_found": sorted({fact["page"] for fact in statement_facts}),
+                "rows_extracted": len(statement_facts),
+                "rows_standardized": len(statement_facts),
+                "rows_unmapped": sum(1 for fact in statement_facts if not fact["standardized_line_item"]),
+                "scopes_found": sorted({fact["scope"] for fact in statement_facts}),
+            }
+        result = {
+            "status": "ok",
+            "extraction_method": "pdf_layout_full_statements",
+            "used_ocr": False,
+            "page_count": len(PdfReader(str(pdf_path)).pages),
+            "workbook": None,
+            "summaries": summaries,
+            "facts": full_facts,
+            "tables": {"full_statement_facts": full_facts},
+        }
+        (output_dir / "statements.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+        return result
+
     fallback_facts = _fallback_facts(pdf_path)
     fallback_coverage = {fact["statement"] for fact in fallback_facts}
     workbook = output_dir / "financial_statements.xlsx"

@@ -58,11 +58,13 @@ document_store/companies/<SYMBOL>/<FY>/financial_statements/<SOURCE>/
   <SYMBOL>_<FY>_financial_statements.xlsx
 ```
 
-Every financial workbook contains exactly three vertical sheets: `BS`, `P&L`
-and `CF`. Each sheet has only `Line Item` and `Value` columns, with one line
-item per row. The SQLite database does not contain the extracted financial
-statements; it is limited to parameter definitions, searchable evidence,
-observation cards, review items and comparisons.
+Every financial workbook contains six detailed vertical sheets: `Standalone
+BS`, `Standalone P&L`, `Standalone CF`, `Consolidated BS`, `Consolidated P&L`
+and `Consolidated CF`. Each sheet has only `Line Item` and `Value` columns,
+with every primary-statement line item retained in annual-report order. The
+SQLite database does not contain the extracted financial statements; it is
+limited to parameter definitions, searchable evidence, observation cards,
+review items and comparisons.
 
 ## Where AI is used
 

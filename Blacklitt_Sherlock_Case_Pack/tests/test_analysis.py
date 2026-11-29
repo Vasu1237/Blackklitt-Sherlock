@@ -2,7 +2,8 @@ from blacklitt_data.analysis.comparison import compare_paragraphs
 from blacklitt_data.analysis.evaluation import evaluate
 from blacklitt_data.analysis.red_flags import detect_red_flags
 from blacklitt_data.analysis.orchestrator import _annual_reports
-from blacklitt_data.analysis.statements import _fallback_facts
+from blacklitt_data.analysis.full_statements import _heading_pairs, _parse_rows
+from blacklitt_data.analysis.statements import FALLBACK_ROWS, _fallback_facts
 import json
 
 
@@ -90,3 +91,31 @@ def test_statement_fallback_prefers_complete_statement_pages(monkeypatch, tmp_pa
     assert values["Total Liabilities"]["value_1"] == 400
     assert values["Profit for the Year"]["value_1"] == 240
     assert values["Net Cash from Investing Activities"]["value_1"] == -50
+
+
+def test_full_statement_rows_preserve_scope_detail_and_nil_values(tmp_path):
+    text = (
+        "Standalone Balance Sheet as at March 31, 2026\n"
+        "Property, plant and equipment   2   9,354.83   9,155.12\n"
+        "Trade payables   20   -   50.00\n"
+        "Total assets   100,000.00   90,000.00"
+    )
+    assert _heading_pairs(text) == [("standalone", "balance_sheet")]
+    assert _heading_pairs(
+        "Notes to the Standalone Financial Statements: Statement of Cash Flows disclosure"
+    ) == []
+
+    rows = _parse_rows(
+        text,
+        scope="standalone",
+        statement="balance_sheet",
+        page=10,
+        region=1,
+        source_file=tmp_path / "report.pdf",
+        standard_patterns=FALLBACK_ROWS,
+    )
+    by_label = {row["line_item"]: row for row in rows}
+    assert by_label["Property, plant and equipment"]["value_1"] == 9354.83
+    assert by_label["Trade payables"]["value_1"] is None
+    assert by_label["Trade payables"]["value_2"] == 50
+    assert by_label["Total assets"]["scope"] == "standalone"

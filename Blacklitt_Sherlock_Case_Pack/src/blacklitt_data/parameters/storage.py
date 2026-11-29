@@ -97,11 +97,14 @@ def write_financial_workbooks(
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill
 
-    statement_sheets = {
-        "balance_sheet": "BS",
-        "profit_and_loss": "P&L",
-        "cash_flow": "CF",
-    }
+    statement_sheets = [
+        ("standalone", "balance_sheet", "Standalone BS"),
+        ("standalone", "profit_and_loss", "Standalone P&L"),
+        ("standalone", "cash_flow", "Standalone CF"),
+        ("consolidated", "balance_sheet", "Consolidated BS"),
+        ("consolidated", "profit_and_loss", "Consolidated P&L"),
+        ("consolidated", "cash_flow", "Consolidated CF"),
+    ]
     grouped: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
     for fact in financial_facts:
         key = (fact["symbol"], fact["period"], _source_folder(fact["source_file"]))
@@ -109,24 +112,27 @@ def write_financial_workbooks(
 
     written: list[Path] = []
     for (symbol, period, source), facts in sorted(grouped.items()):
+        available = {(fact["scope"], fact["statement"]) for fact in facts}
+        required = {(scope, statement) for scope, statement, _sheet in statement_sheets}
+        missing = required - available
+        if missing:
+            labels = ", ".join(f"{scope} {statement}" for scope, statement in sorted(missing))
+            raise ValueError(
+                f"Incomplete primary statements for {symbol} {period} ({source}): {labels}"
+            )
         workbook = Workbook()
         workbook.remove(workbook.active)
-        for statement, sheet_name in statement_sheets.items():
+        for scope, statement, sheet_name in statement_sheets:
             sheet = workbook.create_sheet(sheet_name)
             sheet.append(["Line Item", "Value"])
             for cell in sheet[1]:
                 cell.font = Font(bold=True, color="FFFFFF")
                 cell.fill = PatternFill("solid", fgColor="1F4E78")
-            rows_by_line_item: dict[str, dict[str, Any]] = {}
             for fact in facts:
-                if fact["statement"] != statement:
+                if fact["scope"] != scope or fact["statement"] != statement:
                     continue
-                line_item = fact["line_item"]
-                existing = rows_by_line_item.get(line_item)
-                if existing is None or fact["scope"] == "consolidated":
-                    rows_by_line_item[line_item] = fact
-            for line_item in sorted(rows_by_line_item):
-                sheet.append([line_item, rows_by_line_item[line_item]["reported_value"]])
+                value = fact["reported_value"] if fact["reported_value"] is not None else "-"
+                sheet.append([fact["line_item"], value])
             sheet.freeze_panes = "A2"
             sheet.auto_filter.ref = sheet.dimensions
             sheet.column_dimensions["A"].width = 45

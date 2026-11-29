@@ -34,7 +34,7 @@ def _page_lookup(result: dict[str, Any]) -> dict[int, str]:
 def collect_financial_facts(
     analysis_summary: dict[str, Any], companies: dict[str, dict[str, str]],
 ) -> list[dict[str, Any]]:
-    selected: dict[tuple[str, str, str, str, str], tuple[int, dict[str, Any]]] = {}
+    records: list[dict[str, Any]] = []
     for result in analysis_summary["results"]:
         symbol = result["symbol"]
         company = companies.get(symbol)
@@ -47,17 +47,21 @@ def collect_financial_facts(
             page = int(fact.get("page") or 0)
             page_text = pages.get(page, "")
             unit, currency, multiplier = infer_scale(page_text)
-            scope = infer_scope(page_text)
+            scope = fact.get("scope") or infer_scope(page_text)
             values = [
-                (result["period"], fact.get("value_1"), "reported_current_period", 2),
-                (previous_financial_year(result["period"]), fact.get("value_2"), "reported_comparative", 1),
+                (result["period"], fact.get("value_1"), "reported_current_period"),
+                (previous_financial_year(result["period"]), fact.get("value_2"), "reported_comparative"),
             ]
-            for period, value, origin, priority in values:
-                if period is None or not isinstance(value, (int, float)):
+            for period, value, origin in values:
+                if period is None:
                     continue
-                normalized = float(value) * multiplier if unit != "unknown" else None
+                numeric_value = float(value) if isinstance(value, (int, float)) else None
+                normalized = numeric_value * multiplier if numeric_value is not None and unit != "unknown" else None
                 record = {
-                    "fact_id": _id(symbol, period, scope, fact["statement"], fact["line_item"]),
+                    "fact_id": _id(
+                        symbol, period, scope, fact["statement"], fact["line_item"],
+                        page, fact.get("region"), fact.get("row_order"),
+                    ),
                     "symbol": symbol,
                     "company_name": company["name"],
                     "isin": company["isin"],
@@ -67,7 +71,8 @@ def collect_financial_facts(
                     "scope": scope,
                     "statement": fact["statement"],
                     "line_item": fact["line_item"],
-                    "reported_value": float(value),
+                    "standardized_line_item": fact.get("standardized_line_item"),
+                    "reported_value": numeric_value,
                     "reported_unit": unit,
                     "currency": currency,
                     "scale_multiplier": multiplier if unit != "unknown" else None,
@@ -78,11 +83,20 @@ def collect_financial_facts(
                     "source_excerpt": str(fact.get("raw_label") or "")[:500],
                     "extraction_method": fact.get("match") or statement_data.get("extraction_method"),
                     "analysis_run_id": analysis_summary["analysis_run_id"],
+                    "region": fact.get("region"),
+                    "row_order": fact.get("row_order"),
                 }
-                key = (symbol, period, scope, fact["statement"], fact["line_item"])
-                if key not in selected or priority > selected[key][0]:
-                    selected[key] = (priority, record)
-    return sorted((item[1] for item in selected.values()), key=lambda row: (row["symbol"], row["period"], row["statement"], row["line_item"]))
+                records.append(record)
+    scope_order = {"standalone": 0, "consolidated": 1, "mixed": 2, "unknown": 3}
+    statement_order = {"balance_sheet": 0, "profit_and_loss": 1, "cash_flow": 2}
+    return sorted(
+        records,
+        key=lambda row: (
+            row["symbol"], row["period"], scope_order.get(row["scope"], 9),
+            statement_order.get(row["statement"], 9), row["source_page"],
+            row.get("region") or 0, row.get("row_order") or 0,
+        ),
+    )
 
 
 def _base_card(
@@ -137,7 +151,8 @@ def _financial_cards(
     cards = []
     result_by_symbol = {result["symbol"]: result for result in analysis_summary["results"]}
     for fact in facts:
-        if fact["line_item"] != line_item:
+        comparable_label = fact.get("standardized_line_item") or fact["line_item"]
+        if comparable_label.casefold() != line_item.casefold():
             continue
         company = companies[fact["symbol"]]
         if not applies_to(definition, company["sector"], company["subsector"]):
@@ -156,7 +171,9 @@ def _financial_cards(
             reasons.append("scope_unknown")
         if validation_failed:
             reasons.append("accounting_validation_failed")
-        card["status"] = "review_required" if reasons else "found"
+        if fact["reported_value"] is None:
+            reasons.append("reported_value_missing")
+        card["status"] = "not_disclosed" if fact["reported_value"] is None else ("review_required" if reasons else "found")
         card["value"].update(
             {
                 "raw_value": fact["reported_value"],
@@ -165,7 +182,10 @@ def _financial_cards(
                 "unit": fact["reported_unit"],
                 "currency": fact["currency"],
                 "scale_multiplier": fact["scale_multiplier"],
-                "explanation": f"Reported as {fact['reported_value']:g} {fact['reported_unit']}.",
+                "explanation": (
+                    f"Reported as {fact['reported_value']:g} {fact['reported_unit']}."
+                    if fact["reported_value"] is not None else "Reported as nil in the statement."
+                ),
             }
         )
         card["evidence"] = [

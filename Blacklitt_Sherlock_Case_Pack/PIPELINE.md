@@ -18,9 +18,10 @@
    written to the company comparison folder.
 10. `parameterize` loads the approved Parameter Definition Cards and creates
     cited evidence chunks from the collected documents.
-11. Financial statement figures are written to one Excel workbook per company,
-    financial year and source; narrative parameters become structured
-    observation cards.
+11. Every line item from the standalone and consolidated balance sheet,
+    profit-and-loss statement and cash-flow statement is written to one Excel
+    workbook per company, financial year and source; narrative parameters
+    become structured observation cards.
 12. Narrative conclusions that need interpretation are placed in the review
     queue for AI-assisted classification and human approval.
 13. The system generates time, peer and configured-norm comparisons, then

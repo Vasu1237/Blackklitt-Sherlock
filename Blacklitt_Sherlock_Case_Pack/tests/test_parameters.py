@@ -59,7 +59,11 @@ def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp
         {
             "page": 10,
             "text": "Standalone Balance Sheet (` in lakhs)\nRevenue recognition policy\nRevenue is recognised at a point in time upon transfer of control.",
-        }
+        },
+        {
+            "page": 11,
+            "text": "Consolidated Balance Sheet (` in lakhs)",
+        },
     ]
     (company_output / "document" / "pages.json").write_text(json.dumps(pages), encoding="utf-8")
     statements = {
@@ -67,20 +71,44 @@ def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp
         "facts": [
             {
                 "statement": "profit_and_loss", "line_item": "Revenue from Operations",
+                "scope": "standalone",
                 "value_1": 100.0, "value_2": 80.0, "page": 10,
                 "raw_label": "Revenue from operations 100 80", "match": "test",
                 "source_file": str(tmp_path / "nse" / "DLF.pdf"),
             },
             {
                 "statement": "balance_sheet", "line_item": "Total Assets",
+                "scope": "standalone",
                 "value_1": 500.0, "value_2": 450.0, "page": 10,
                 "raw_label": "Total assets 500 450", "match": "test",
                 "source_file": str(tmp_path / "nse" / "DLF.pdf"),
             },
             {
                 "statement": "cash_flow", "line_item": "Net Cash from Operating Activities",
+                "scope": "standalone",
                 "value_1": 40.0, "value_2": 35.0, "page": 10,
                 "raw_label": "Net cash from operating activities 40 35", "match": "test",
+                "source_file": str(tmp_path / "nse" / "DLF.pdf"),
+            },
+            {
+                "statement": "profit_and_loss", "line_item": "Revenue from Operations",
+                "scope": "consolidated",
+                "value_1": 120.0, "value_2": 90.0, "page": 11,
+                "raw_label": "Revenue from operations 120 90", "match": "test",
+                "source_file": str(tmp_path / "nse" / "DLF.pdf"),
+            },
+            {
+                "statement": "balance_sheet", "line_item": "Total Assets",
+                "scope": "consolidated",
+                "value_1": 600.0, "value_2": 520.0, "page": 11,
+                "raw_label": "Total assets 600 520", "match": "test",
+                "source_file": str(tmp_path / "nse" / "DLF.pdf"),
+            },
+            {
+                "statement": "cash_flow", "line_item": "Net Cash from Operating Activities",
+                "scope": "consolidated",
+                "value_1": 50.0, "value_2": 42.0, "page": 11,
+                "raw_label": "Net cash from operating activities 50 42", "match": "test",
                 "source_file": str(tmp_path / "nse" / "DLF.pdf"),
             },
         ],
@@ -141,11 +169,11 @@ def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp
         document_scope="analyzed", progress=lambda _message: None,
     )
 
-    assert result["counts"]["financial_facts"] == 6
-    assert result["counts"]["observation_cards"] == 3
-    assert result["counts"]["financial_cards_ready"] == 2
+    assert result["counts"]["financial_facts"] == 12
+    assert result["counts"]["observation_cards"] == 5
+    assert result["counts"]["financial_cards_ready"] == 4
     assert result["counts"]["review_queue"] == 1
-    assert result["counts"]["time_comparisons"] == 1
+    assert result["counts"]["time_comparisons"] == 2
     assert result["counts"]["evidence_chunks"] >= 1
     current_workbook = (
         document_store / "companies" / "DLF" / "FY2025-26" / "financial_statements" / "nse"
@@ -153,11 +181,21 @@ def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp
     )
     assert current_workbook.exists()
     workbook = load_workbook(current_workbook, data_only=False)
-    assert workbook.sheetnames == ["BS", "P&L", "CF"]
-    assert list(workbook["BS"].values) == [("Line Item", "Value"), ("Total Assets", 500)]
-    assert list(workbook["P&L"].values) == [("Line Item", "Value"), ("Revenue from Operations", 100)]
-    assert list(workbook["CF"].values) == [
+    assert workbook.sheetnames == [
+        "Standalone BS", "Standalone P&L", "Standalone CF",
+        "Consolidated BS", "Consolidated P&L", "Consolidated CF",
+    ]
+    assert list(workbook["Standalone BS"].values) == [("Line Item", "Value"), ("Total Assets", 500)]
+    assert list(workbook["Standalone P&L"].values) == [("Line Item", "Value"), ("Revenue from Operations", 100)]
+    assert list(workbook["Standalone CF"].values) == [
         ("Line Item", "Value"), ("Net Cash from Operating Activities", 40)
+    ]
+    assert list(workbook["Consolidated BS"].values) == [("Line Item", "Value"), ("Total Assets", 600)]
+    assert list(workbook["Consolidated P&L"].values) == [
+        ("Line Item", "Value"), ("Revenue from Operations", 120)
+    ]
+    assert list(workbook["Consolidated CF"].values) == [
+        ("Line Item", "Value"), ("Net Cash from Operating Activities", 50)
     ]
 
     cards_path = output_store / "runs" / result["parameter_run_id"] / "observations" / "observation_cards.jsonl"
@@ -174,6 +212,6 @@ def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp
 
     database = Path(result["outputs"]["parameter_database"])
     with sqlite3.connect(database) as connection:
-        assert connection.execute("SELECT COUNT(*) FROM observations").fetchone()[0] == 3
+        assert connection.execute("SELECT COUNT(*) FROM observations").fetchone()[0] == 5
         tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         assert "financial_facts" not in tables
