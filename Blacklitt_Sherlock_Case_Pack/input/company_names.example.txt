@@ -1,0 +1,4 @@
+# Copy this file to company_names.txt and keep one exact company name per line.
+Maruti Suzuki India Ltd.
+Larsen & Toubro Ltd.
+DLF Ltd.

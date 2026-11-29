@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blacklitt-data-layer"
+version = "0.1.0"
+description = "Provenance-first ingestion for Indian listed-company filings"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31,<3",
+    "filingforge-engine @ git+https://github.com/nandanpugalia/FilingForge.git@ec7a55e9643c78d8450ae573ea2100b07def90c1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+blacklitt-data = "blacklitt_data.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+

@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Downloaded public filings can be rebuilt from the source manifests.
+data/raw/
+data/xbrl/
+data/catalog.sqlite3
+
+document_store/
+data/
+tmp/
+.venv/
+*.egg-info/
+input/company_names.txt
+*.part
+__pycache__/
+.pytest_cache/

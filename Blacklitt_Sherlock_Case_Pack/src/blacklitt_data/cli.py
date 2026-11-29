@@ -1,0 +1,69 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from .catalog import connect, load_companies, status_summary
+from .collector import DEFAULT_STORE, collect_documents, verify_run
+
+
+ROOT = Path.cwd()
+DEFAULT_DB = Path("data/catalog.sqlite3")
+
+
+def parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="blacklitt-data")
+    p.add_argument("--db", type=Path, default=DEFAULT_DB)
+    sub = p.add_subparsers(dest="command", required=True)
+
+    init = sub.add_parser("init", help="load the supplied company universe")
+    init.add_argument("--universe", type=Path, default=Path("company_universe.csv"))
+
+    collect = sub.add_parser(
+        "collect", help="collect and classify NSE/BSE documents for exact company names"
+    )
+    collect.add_argument("--companies-file", type=Path, required=True)
+    collect.add_argument("--years", type=int, default=5)
+    collect.add_argument("--store", type=Path, default=DEFAULT_STORE)
+    collect.add_argument("--universe", type=Path, default=Path("company_universe.csv"))
+
+    verify = sub.add_parser("verify", help="check downloaded PDFs, hashes and annual-report coverage")
+    verify.add_argument("--run", default="latest")
+    verify.add_argument("--store", type=Path, default=DEFAULT_STORE)
+
+    sub.add_parser("status", help="show company and document coverage")
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parser().parse_args(argv)
+    db = connect(args.db)
+    try:
+        if args.command == "init":
+            count = load_companies(db, args.universe)
+            print(f"Loaded {count} companies into {args.db}")
+            return 0
+        if args.command == "status":
+            print(json.dumps(status_summary(db), indent=2))
+            return 0
+        if args.command == "collect":
+            if db.execute("SELECT COUNT(*) FROM companies").fetchone()[0] == 0:
+                load_companies(db, args.universe)
+            result = collect_documents(
+                db, args.companies_file, store=args.store, years=args.years, progress=print
+            )
+            print(json.dumps(result, indent=2))
+            return 0 if result["ready_for_extraction"] else 1
+        if args.command == "verify":
+            result = verify_run(args.store, args.run)
+            print(json.dumps(result, indent=2))
+            return 0 if result["passed"] else 1
+    finally:
+        db.close()
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
