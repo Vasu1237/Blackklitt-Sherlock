@@ -125,4 +125,6 @@ def applies_to(definition: dict[str, Any], sector: str, subsector: str) -> bool:
         and auto_groups.issubset(subsectors)
     ):
         subsector_match = True
+    if sector.casefold() == "realty" and subsector.casefold() == "realty":
+        subsector_match = "residential_developer" in subsectors
     return sector_match and subsector_match

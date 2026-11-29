@@ -58,6 +58,14 @@ def test_supplied_parameter_list_is_valid_and_can_include_drafts():
     assert {item["version"]["status"] for item in registry["parameters"]} == {"draft"}
 
 
+def test_supplied_realty_parameter_list_is_valid_and_can_include_drafts():
+    parameter_file = Path(__file__).parents[1] / "realty_parameters.json"
+    registry = load_registry(parameter_file, active_only=False)
+    assert registry["registry_id"] == "realty_parameters_registry"
+    assert len(registry["parameters"]) == 53
+    assert {item["version"]["status"] for item in registry["parameters"]} == {"draft"}
+
+
 def test_auto_taxonomy_matches_the_current_company_universe():
     definition = _definition("auto_policy", strategy="evidence_search", data_type="categorical", allowed_values=[
         {"code": "yes", "label": "Yes", "definition": "The policy applies."}
@@ -67,6 +75,16 @@ def test_auto_taxonomy_matches_the_current_company_universe():
         "subsectors": ["component_maker", "passenger_vehicle_oem", "two_wheeler_oem"],
     }
     assert applies_to(definition, "Auto", "Automobile and Auto Components") is True
+
+
+def test_coarse_realty_taxonomy_is_conservative():
+    definition = _definition("realty_policy", strategy="evidence_search", data_type="categorical", allowed_values=[
+        {"code": "yes", "label": "Yes", "definition": "The policy applies."}
+    ])
+    definition["applicability"] = {"sectors": ["Realty"], "subsectors": ["residential_developer"]}
+    assert applies_to(definition, "Realty", "Realty") is True
+    definition["applicability"] = {"sectors": ["Realty"], "subsectors": ["reit"]}
+    assert applies_to(definition, "Realty", "Realty") is False
 
 
 def test_formula_parameter_creates_cited_review_card():
