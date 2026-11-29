@@ -19,9 +19,9 @@ def _json(value: Any) -> str:
 
 def write_database(
     path: Path, *, definitions: list[dict[str, Any]], evidence: list[dict[str, Any]],
-    financial_facts: list[dict[str, Any]], observations: list[dict[str, Any]],
-    review_queue: list[dict[str, Any]], time_rows: list[dict[str, Any]],
-    peer_rows: list[dict[str, Any]], norm_rows: list[dict[str, Any]],
+    observations: list[dict[str, Any]], review_queue: list[dict[str, Any]],
+    time_rows: list[dict[str, Any]], peer_rows: list[dict[str, Any]],
+    norm_rows: list[dict[str, Any]],
 ) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(path)
@@ -36,11 +36,7 @@ def write_database(
                 chunk_id TEXT PRIMARY KEY, symbol TEXT, period TEXT, document_type TEXT,
                 source_file TEXT, page INTEGER, section TEXT, text TEXT, record_json TEXT NOT NULL
             );
-            CREATE TABLE IF NOT EXISTS financial_facts (
-                fact_id TEXT PRIMARY KEY, symbol TEXT, period TEXT, scope TEXT, statement TEXT,
-                line_item TEXT, reported_value REAL, reported_unit TEXT, normalized_value_inr REAL,
-                source_page INTEGER, record_json TEXT NOT NULL
-            );
+            DROP TABLE IF EXISTS financial_facts;
             CREATE TABLE IF NOT EXISTS observations (
                 card_id TEXT PRIMARY KEY, symbol TEXT, period TEXT, scope TEXT, parameter_id TEXT,
                 status TEXT, normalized_code TEXT, reported_value REAL, normalized_value REAL,
@@ -61,10 +57,6 @@ def write_database(
         connection.executemany(
             "INSERT OR REPLACE INTO evidence_chunks VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [(r["chunk_id"], r["symbol"], r["period"], r["document_type"], r["source_file"], r["page"], r["section"], r["text"], _json(r)) for r in evidence],
-        )
-        connection.executemany(
-            "INSERT OR REPLACE INTO financial_facts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            [(r["fact_id"], r["symbol"], r["period"], r["scope"], r["statement"], r["line_item"], r["reported_value"], r["reported_unit"], r["normalized_value_inr"], r["source_page"], _json(r)) for r in financial_facts],
         )
         connection.executemany(
             "INSERT OR REPLACE INTO observations VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -91,82 +83,62 @@ def write_database(
         connection.close()
 
 
-def _flatten_observation(card: dict[str, Any]) -> dict[str, Any]:
-    return {
-        "card_id": card["card_id"], "symbol": card["company"]["symbol"],
-        "company_name": card["company"]["name"], "sector": card["company"]["sector"],
-        "subsector": card["company"]["subsector"], "period": card["period"]["financial_year"],
-        "scope": card["period"]["scope"], "parameter_id": card["parameter"]["id"],
-        "parameter_name": card["parameter"]["name"], "status": card["status"],
-        "normalized_code": card["value"].get("normalized_code"), "raw_value": card["value"].get("raw_value"),
-        "reported_value": card["value"].get("reported_value"), "normalized_value": card["value"].get("normalized_value"),
-        "unit": card["value"].get("unit"), "currency": card["value"].get("currency"),
-        "confidence": card["quality"]["confidence"], "requires_review": card["quality"]["requires_review"],
-        "review_reasons": "; ".join(card["quality"].get("review_reasons", [])),
-        "source_pages": "; ".join(str(e["page"]) for e in card["evidence"]),
-        "source_files": "; ".join(e["source_file"] for e in card["evidence"]),
-    }
+def _source_folder(source_file: str) -> str:
+    parts = {part.lower() for part in Path(source_file).parts}
+    for source in ("nse", "bse"):
+        if source in parts:
+            return source
+    return "unknown_source"
 
 
-def _flatten_definition(definition: dict[str, Any]) -> dict[str, Any]:
-    return {
-        "parameter_id": definition["parameter_id"], "name": definition["name"],
-        "description": definition["description"], "category": definition["category"],
-        "sectors": "; ".join(definition["applicability"]["sectors"]),
-        "subsectors": "; ".join(definition["applicability"]["subsectors"]),
-        "data_type": definition["value_spec"]["data_type"],
-        "allowed_values": "; ".join(item["code"] for item in definition["value_spec"].get("allowed_values", [])),
-        "source_strategy": definition["source_spec"]["strategy"],
-        "financial_line_item": definition["source_spec"].get("financial_line_item"),
-        "search_terms": "; ".join(definition["source_spec"].get("search_terms", [])),
-        "time_series": definition["comparison_spec"]["time_series"],
-        "peer": definition["comparison_spec"]["peer"], "norm": definition["comparison_spec"]["norm"],
-        "definition_version": definition["version"]["definition_version"],
-        "status": definition["version"]["status"],
-    }
-
-
-def write_workbook(
-    path: Path, *, definitions: list[dict[str, Any]], financial_facts: list[dict[str, Any]],
-    observations: list[dict[str, Any]], review_queue: list[dict[str, Any]],
-    time_rows: list[dict[str, Any]], peer_rows: list[dict[str, Any]], norm_rows: list[dict[str, Any]],
-) -> None:
+def write_financial_workbooks(
+    document_store: Path, financial_facts: list[dict[str, Any]],
+) -> list[Path]:
     from openpyxl import Workbook
     from openpyxl.styles import Font, PatternFill
-    from openpyxl.utils import get_column_letter
 
-    workbook = Workbook()
-    workbook.remove(workbook.active)
+    statement_sheets = {
+        "balance_sheet": "BS",
+        "profit_and_loss": "P&L",
+        "cash_flow": "CF",
+    }
+    grouped: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    for fact in financial_facts:
+        key = (fact["symbol"], fact["period"], _source_folder(fact["source_file"]))
+        grouped.setdefault(key, []).append(fact)
 
-    def add_sheet(name: str, rows: list[dict[str, Any]]) -> None:
-        sheet = workbook.create_sheet(name)
-        if not rows:
-            sheet.append(["No records"])
-            return
-        headers = list(rows[0].keys())
-        sheet.append(headers)
-        for cell in sheet[1]:
-            cell.font = Font(bold=True, color="FFFFFF")
-            cell.fill = PatternFill("solid", fgColor="1F4E78")
-        for row in rows:
-            sheet.append([_json(row.get(header)) if isinstance(row.get(header), (dict, list)) else row.get(header) for header in headers])
-        sheet.freeze_panes = "A2"
-        sheet.auto_filter.ref = sheet.dimensions
-        for index, header in enumerate(headers, start=1):
-            sample = [str(header)] + [str(row.get(header, "")) for row in rows[:100]]
-            sheet.column_dimensions[get_column_letter(index)].width = min(max(len(value) for value in sample) + 2, 45)
+    written: list[Path] = []
+    for (symbol, period, source), facts in sorted(grouped.items()):
+        workbook = Workbook()
+        workbook.remove(workbook.active)
+        for statement, sheet_name in statement_sheets.items():
+            sheet = workbook.create_sheet(sheet_name)
+            sheet.append(["Line Item", "Value"])
+            for cell in sheet[1]:
+                cell.font = Font(bold=True, color="FFFFFF")
+                cell.fill = PatternFill("solid", fgColor="1F4E78")
+            rows_by_line_item: dict[str, dict[str, Any]] = {}
+            for fact in facts:
+                if fact["statement"] != statement:
+                    continue
+                line_item = fact["line_item"]
+                existing = rows_by_line_item.get(line_item)
+                if existing is None or fact["scope"] == "consolidated":
+                    rows_by_line_item[line_item] = fact
+            for line_item in sorted(rows_by_line_item):
+                sheet.append([line_item, rows_by_line_item[line_item]["reported_value"]])
+            sheet.freeze_panes = "A2"
+            sheet.auto_filter.ref = sheet.dimensions
+            sheet.column_dimensions["A"].width = 45
+            sheet.column_dimensions["B"].width = 18
+            for cell in sheet["B"][1:]:
+                cell.number_format = '#,##0.00;[Red](#,##0.00);-'
 
-    financial_columns = [
-        "fact_id", "symbol", "company_name", "sector", "subsector", "period", "scope",
-        "statement", "line_item", "reported_value", "reported_unit", "currency",
-        "scale_multiplier", "normalized_value_inr", "value_origin", "source_page", "source_file",
-    ]
-    add_sheet("Financial_Data", [{key: row.get(key) for key in financial_columns} for row in financial_facts])
-    add_sheet("Observation_Cards", [_flatten_observation(card) for card in observations])
-    add_sheet("Parameter_Definitions", [_flatten_definition(definition) for definition in definitions])
-    add_sheet("Review_Queue", review_queue)
-    add_sheet("Time_Comparison", time_rows)
-    add_sheet("Peer_Comparison", peer_rows)
-    add_sheet("Norm_Comparison", norm_rows)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    workbook.save(path)
+        path = (
+            document_store / "companies" / symbol / period / "financial_statements" / source
+            / f"{symbol}_{period}_financial_statements.xlsx"
+        )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        workbook.save(path)
+        written.append(path)
+    return written

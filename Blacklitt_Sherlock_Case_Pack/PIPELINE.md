@@ -18,12 +18,14 @@
    written to the company comparison folder.
 10. `parameterize` loads the approved Parameter Definition Cards and creates
     cited evidence chunks from the collected documents.
-11. Financial statement figures are normalized into the Excel-ready financial
-    table; narrative parameters become structured observation cards.
+11. Financial statement figures are written to one Excel workbook per company,
+    financial year and source; narrative parameters become structured
+    observation cards.
 12. Narrative conclusions that need interpretation are placed in the review
     queue for AI-assisted classification and human approval.
 13. The system generates time, peer and configured-norm comparisons, then
-    writes JSONL, SQLite and Excel outputs to `parameter_store/`.
+    writes research JSONL and SQLite outputs to `parameter_store/`. Financial
+    Excel files are stored inside each company's `document_store/` folder.
 
 The parameter layer, its input format and its output folders are documented in
 `PARAMETER_SYSTEM.md`.

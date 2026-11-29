@@ -9,7 +9,7 @@ from .comparison import norm_comparisons, peer_comparisons, time_comparisons
 from .evidence import build_evidence_chunks, load_company_universe
 from .observations import build_observations, build_review_queue, collect_financial_facts
 from .registry import load_registry
-from .storage import write_database, write_jsonl, write_workbook
+from .storage import write_database, write_financial_workbooks, write_jsonl
 
 
 def _analysis_run(store: Path, run_id: str) -> Path:
@@ -54,7 +54,6 @@ def build_parameter_layer(
     run_dir = output_store / "runs" / run_id
     write_jsonl(run_dir / "parameter_definitions.jsonl", definitions)
     write_jsonl(run_dir / "evidence" / "evidence_chunks.jsonl", evidence)
-    write_jsonl(run_dir / "financial" / "financial_facts.jsonl", financial_facts)
     write_jsonl(run_dir / "observations" / "observation_cards.jsonl", observations)
     write_jsonl(run_dir / "review" / "review_queue.jsonl", review_queue)
     write_jsonl(run_dir / "comparisons" / "time.jsonl", time_rows)
@@ -62,15 +61,10 @@ def build_parameter_layer(
     write_jsonl(run_dir / "comparisons" / "norms.jsonl", norm_rows)
     write_database(
         run_dir / "warehouse.sqlite3", definitions=definitions, evidence=evidence,
-        financial_facts=financial_facts, observations=observations, review_queue=review_queue,
-        time_rows=time_rows, peer_rows=peer_rows, norm_rows=norm_rows,
-    )
-    workbook = run_dir / "workbooks" / "blacklitt_analysis_dataset.xlsx"
-    write_workbook(
-        workbook, definitions=definitions, financial_facts=financial_facts,
         observations=observations, review_queue=review_queue, time_rows=time_rows,
         peer_rows=peer_rows, norm_rows=norm_rows,
     )
+    financial_workbooks = write_financial_workbooks(ingestion_store, financial_facts)
     financial_cards = [card for card in observations if definition_map[card["parameter"]["id"]]["source_spec"]["strategy"] == "financial_statement"]
     summary = {
         "parameter_run_id": run_id,
@@ -88,8 +82,8 @@ def build_parameter_layer(
         },
         "outputs": {
             "run_directory": str(run_dir.resolve()),
-            "database": str((run_dir / "warehouse.sqlite3").resolve()),
-            "excel_workbook": str(workbook.resolve()),
+            "parameter_database": str((run_dir / "warehouse.sqlite3").resolve()),
+            "financial_workbooks": [str(path.resolve()) for path in financial_workbooks],
             "observation_cards": str((run_dir / "observations" / "observation_cards.jsonl").resolve()),
             "review_queue": str((run_dir / "review" / "review_queue.jsonl").resolve()),
         },

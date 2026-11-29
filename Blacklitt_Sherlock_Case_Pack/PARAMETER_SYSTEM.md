@@ -6,12 +6,11 @@ The `parameterize` command converts an analysis run into one connected research
 dataset:
 
 - a searchable, page-cited evidence store;
-- a normalized table containing every extracted financial line item;
+- a separate Excel financial-statement workbook for each company and year;
 - one observation card for each applicable company, year and parameter;
 - a queue for AI or human review of narrative parameters;
 - time, peer and norm comparison tables;
-- a SQLite database for reliable machine use; and
-- an Excel workbook for review, filtering and charts.
+- a SQLite database for non-financial research records only.
 
 ## Define sector parameters
 
@@ -49,18 +48,21 @@ parameter_store/runs/<RUN_ID>/
   parameter_definitions.jsonl
   warehouse.sqlite3
   evidence/evidence_chunks.jsonl
-  financial/financial_facts.jsonl
   observations/observation_cards.jsonl
   review/review_queue.jsonl
   comparisons/time.jsonl
   comparisons/peers.jsonl
   comparisons/norms.jsonl
-  workbooks/blacklitt_analysis_dataset.xlsx
+
+document_store/companies/<SYMBOL>/<FY>/financial_statements/<SOURCE>/
+  <SYMBOL>_<FY>_financial_statements.xlsx
 ```
 
-The Excel workbook is the human review surface. SQLite and JSONL remain the
-machine-readable source so that manual spreadsheet changes cannot silently
-alter the evidence record.
+Every financial workbook contains exactly three vertical sheets: `BS`, `P&L`
+and `CF`. Each sheet has only `Line Item` and `Value` columns, with one line
+item per row. The SQLite database does not contain the extracted financial
+statements; it is limited to parameter definitions, searchable evidence,
+observation cards, review items and comparisons.
 
 ## Where AI is used
 

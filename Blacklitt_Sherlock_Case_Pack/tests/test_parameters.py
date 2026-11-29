@@ -1,7 +1,9 @@
 import json
 import sqlite3
+from pathlib import Path
 
 import pytest
+from openpyxl import load_workbook
 
 from blacklitt_data.parameters.pipeline import build_parameter_layer
 from blacklitt_data.parameters.registry import validate_definition
@@ -47,7 +49,7 @@ def test_categorical_definition_requires_dropdown_values():
         validate_definition(definition)
 
 
-def test_parameter_pipeline_builds_database_excel_cards_and_comparisons(tmp_path):
+def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp_path):
     analysis_store = tmp_path / "analysis_store"
     run = analysis_store / "runs" / "analysis_1"
     company_output = run / "companies" / "DLF" / "FY2025-26"
@@ -67,8 +69,20 @@ def test_parameter_pipeline_builds_database_excel_cards_and_comparisons(tmp_path
                 "statement": "profit_and_loss", "line_item": "Revenue from Operations",
                 "value_1": 100.0, "value_2": 80.0, "page": 10,
                 "raw_label": "Revenue from operations 100 80", "match": "test",
-                "source_file": str(tmp_path / "DLF.pdf"),
-            }
+                "source_file": str(tmp_path / "nse" / "DLF.pdf"),
+            },
+            {
+                "statement": "balance_sheet", "line_item": "Total Assets",
+                "value_1": 500.0, "value_2": 450.0, "page": 10,
+                "raw_label": "Total assets 500 450", "match": "test",
+                "source_file": str(tmp_path / "nse" / "DLF.pdf"),
+            },
+            {
+                "statement": "cash_flow", "line_item": "Net Cash from Operating Activities",
+                "value_1": 40.0, "value_2": 35.0, "page": 10,
+                "raw_label": "Net cash from operating activities 40 35", "match": "test",
+                "source_file": str(tmp_path / "nse" / "DLF.pdf"),
+            },
         ],
     }
     (company_output / "statements" / "statements.json").write_text(json.dumps(statements), encoding="utf-8")
@@ -120,19 +134,31 @@ def test_parameter_pipeline_builds_database_excel_cards_and_comparisons(tmp_path
         encoding="utf-8",
     )
     output_store = tmp_path / "parameter_store"
+    document_store = tmp_path / "document_store"
     result = build_parameter_layer(
         parameter_file=registry_file, analysis_store=analysis_store,
-        output_store=output_store, universe_file=universe, document_scope="analyzed",
-        progress=lambda _message: None,
+        output_store=output_store, universe_file=universe, ingestion_store=document_store,
+        document_scope="analyzed", progress=lambda _message: None,
     )
 
-    assert result["counts"]["financial_facts"] == 2
+    assert result["counts"]["financial_facts"] == 6
     assert result["counts"]["observation_cards"] == 3
     assert result["counts"]["financial_cards_ready"] == 2
     assert result["counts"]["review_queue"] == 1
     assert result["counts"]["time_comparisons"] == 1
     assert result["counts"]["evidence_chunks"] >= 1
-    assert (output_store / "runs" / result["parameter_run_id"] / "workbooks" / "blacklitt_analysis_dataset.xlsx").exists()
+    current_workbook = (
+        document_store / "companies" / "DLF" / "FY2025-26" / "financial_statements" / "nse"
+        / "DLF_FY2025-26_financial_statements.xlsx"
+    )
+    assert current_workbook.exists()
+    workbook = load_workbook(current_workbook, data_only=False)
+    assert workbook.sheetnames == ["BS", "P&L", "CF"]
+    assert list(workbook["BS"].values) == [("Line Item", "Value"), ("Total Assets", 500)]
+    assert list(workbook["P&L"].values) == [("Line Item", "Value"), ("Revenue from Operations", 100)]
+    assert list(workbook["CF"].values) == [
+        ("Line Item", "Value"), ("Net Cash from Operating Activities", 40)
+    ]
 
     cards_path = output_store / "runs" / result["parameter_run_id"] / "observations" / "observation_cards.jsonl"
     cards = [json.loads(line) for line in cards_path.read_text(encoding="utf-8").splitlines()]
@@ -146,6 +172,8 @@ def test_parameter_pipeline_builds_database_excel_cards_and_comparisons(tmp_path
     assert qualitative_card["status"] == "review_required"
     assert qualitative_card["value"]["normalized_code"] == "point_in_time"
 
-    database = output_store / "runs" / result["parameter_run_id"] / "warehouse.sqlite3"
+    database = Path(result["outputs"]["parameter_database"])
     with sqlite3.connect(database) as connection:
         assert connection.execute("SELECT COUNT(*) FROM observations").fetchone()[0] == 3
+        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        assert "financial_facts" not in tables
