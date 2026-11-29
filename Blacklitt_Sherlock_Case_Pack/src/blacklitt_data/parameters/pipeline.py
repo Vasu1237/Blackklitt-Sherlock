@@ -25,16 +25,22 @@ def build_parameter_layer(
     *, parameter_file: Path, analysis_store: Path = Path("analysis_store"),
     analysis_run_id: str = "latest", output_store: Path = Path("parameter_store"),
     universe_file: Path = Path("company_universe.csv"), ingestion_store: Path = Path("document_store"),
-    document_scope: str = "analyzed", progress: Callable[[str], None] = print,
+    document_scope: str = "analyzed", include_drafts: bool = False,
+    sector_filter: str | None = None, progress: Callable[[str], None] = print,
 ) -> dict[str, Any]:
     if document_scope not in {"analyzed", "all"}:
         raise ValueError("document_scope must be 'analyzed' or 'all'")
-    registry = load_registry(parameter_file)
+    registry = load_registry(parameter_file, active_only=not include_drafts)
     definitions = registry["parameters"]
     definition_map = {item["parameter_id"]: item for item in definitions}
     analysis_run = _analysis_run(analysis_store, analysis_run_id)
     analysis_summary = json.loads((analysis_run / "summary.json").read_text(encoding="utf-8"))
     companies = load_company_universe(universe_file)
+    if sector_filter:
+        companies = {
+            symbol: company for symbol, company in companies.items()
+            if company["sector"].casefold() == sector_filter.casefold()
+        }
 
     progress("Building searchable evidence records")
     evidence = build_evidence_chunks(
@@ -73,8 +79,11 @@ def build_parameter_layer(
         "registry_version": registry["registry_version"],
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "document_scope": document_scope,
+        "sector_filter": sector_filter,
+        "included_drafts": include_drafts,
         "counts": {
             "parameter_definitions": len(definitions), "evidence_chunks": len(evidence),
+            "applicable_parameter_definitions": len({card["parameter"]["id"] for card in observations}),
             "financial_facts": len(financial_facts), "observation_cards": len(observations),
             "financial_cards_ready": sum(1 for card in financial_cards if card["status"] == "found"),
             "review_queue": len(review_queue), "time_comparisons": len(time_rows),

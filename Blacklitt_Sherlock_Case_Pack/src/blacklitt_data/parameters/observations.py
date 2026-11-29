@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -211,7 +212,15 @@ def _categorical_candidate(definition: dict[str, Any], evidence: list[dict[str, 
     combined = "\n".join(item["text"] for item in evidence).casefold()
     matches: dict[str, int] = {}
     for option in definition["value_spec"].get("allowed_values", []):
-        aliases = [alias.casefold() for alias in option.get("aliases", []) if alias.strip()]
+        phrases = [
+            str(option.get("label") or ""),
+            str(option.get("code") or "").replace("_", " "),
+            *option.get("aliases", []),
+        ]
+        aliases = {
+            phrase.casefold().strip() for phrase in phrases
+            if phrase and phrase.casefold().strip() not in {"other", "other or unclassified", "unclear"}
+        }
         count = sum(combined.count(alias) for alias in aliases)
         if count:
             matches[option["code"]] = count
@@ -221,6 +230,91 @@ def _categorical_candidate(definition: dict[str, Any], evidence: list[dict[str, 
     if len(ordered) > 1 and ordered[0][1] == ordered[1][1]:
         return None, ["multiple_dropdown_values_match"]
     return ordered[0][0], (["multiple_dropdown_values_match"] if len(matches) > 1 else [])
+
+
+def _definition_search_terms(definition: dict[str, Any]) -> list[str]:
+    source = definition["source_spec"]
+    terms = [str(term).strip() for term in source.get("search_terms", []) if str(term).strip()]
+    formula = str(source.get("financial_line_item") or "")
+    if formula:
+        parts = re.split(r"\s*(?:/|×|\bx\b|\bminus\b|\bplus\b)\s*", formula, flags=re.I)
+        for part in parts:
+            cleaned = re.sub(r"\([^)]*\)", " ", part)
+            cleaned = re.sub(
+                r"\b(?:average|closing|prior-year|gross|available years|in the year|during the year)\b",
+                " ", cleaned, flags=re.I,
+            )
+            cleaned = " ".join(cleaned.strip(" ,.-").split())
+            if len(cleaned) >= 5:
+                terms.append(cleaned)
+    name = re.sub(r"\b(?:share|ratio|rate|flag)\b", " ", definition["name"], flags=re.I)
+    name = " ".join(name.split())
+    if len(name) >= 5:
+        terms.append(name)
+    return list(dict.fromkeys(terms))
+
+
+def _evidence_payload(evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {
+            "document_type": item["document_type"],
+            "source_file": item["source_file"],
+            "page": item["page"],
+            "excerpt": item["text"][:1200],
+            "chunk_id": item["chunk_id"],
+        }
+        for item in evidence
+    ]
+
+
+def _financial_search_cards(
+    definition: dict[str, Any], chunks: list[dict[str, Any]], companies: dict[str, dict[str, str]],
+    analysis_summary: dict[str, Any], registry_version: str, direct_cards: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Create a cited review card when a formula is not a single statement row."""
+    cards = []
+    existing = {
+        (card["company"]["symbol"], card["period"]["financial_year"])
+        for card in direct_cards
+    }
+    line_item = str(definition["source_spec"].get("financial_line_item") or "")
+    is_formula = bool(re.search(r"/|×|\bx\b|\bminus\b|\bplus\b|\bdiffers?\b", line_item, re.I))
+    terms = _definition_search_terms(definition)
+    for result in analysis_summary["results"]:
+        company = companies.get(result["symbol"])
+        if (
+            not company
+            or not applies_to(definition, company["sector"], company["subsector"])
+            or (company["symbol"], result["period"]) in existing
+        ):
+            continue
+        evidence = rank_evidence(
+            chunks, symbol=company["symbol"], period=result["period"], search_terms=terms,
+            preferred_documents=definition["source_spec"].get("preferred_documents", []),
+        )
+        scope = infer_scope("\n".join(item["text"] for item in evidence)) if evidence else "unknown"
+        card = _base_card(
+            definition, company, result["period"], scope,
+            analysis_summary["analysis_run_id"], registry_version,
+        )
+        reasons = ["derived_metric_calculation_required" if is_formula else "financial_line_item_not_found"]
+        if not evidence:
+            reasons.append("no_direct_evidence")
+        card["status"] = "review_required" if evidence else "not_disclosed"
+        card["value"]["explanation"] = (
+            "Candidate evidence for the formula components was located; the calculation requires verification."
+            if evidence and is_formula
+            else "The requested financial value could not be matched to a complete primary-statement row."
+        )
+        card["evidence"] = _evidence_payload(evidence)
+        card["quality"] = {
+            "confidence": 0.45 if evidence else 0.0,
+            "extraction_method": "rule_assisted",
+            "requires_review": True,
+            "review_reasons": reasons,
+        }
+        cards.append(card)
+    return cards
 
 
 def _evidence_cards(
@@ -242,7 +336,11 @@ def _evidence_cards(
             definition, company, result["period"], scope,
             analysis_summary["analysis_run_id"], registry_version,
         )
-        candidate, candidate_reasons = _categorical_candidate(definition, evidence)
+        data_type = definition["value_spec"]["data_type"]
+        candidate, candidate_reasons = (
+            _categorical_candidate(definition, evidence)
+            if data_type == "categorical" else (None, [])
+        )
         reasons = list(candidate_reasons)
         if not evidence:
             reasons.append("no_direct_evidence")
@@ -255,16 +353,13 @@ def _evidence_cards(
                     "explanation": "Automatic dropdown candidate; AI or human confirmation is required.",
                 }
             )
-        card["evidence"] = [
-            {
-                "document_type": item["document_type"],
-                "source_file": item["source_file"],
-                "page": item["page"],
-                "excerpt": item["text"][:1200],
-                "chunk_id": item["chunk_id"],
-            }
-            for item in evidence
-        ]
+        elif evidence:
+            reasons.append("value_extraction_required")
+            if data_type == "text":
+                card["value"]["raw_value"] = evidence[0]["text"][:1200]
+            card["value"]["explanation"] = "Candidate evidence located; AI or human confirmation is required."
+        card["status"] = "review_required" if evidence else "not_disclosed"
+        card["evidence"] = _evidence_payload(evidence)
         card["quality"] = {
             "confidence": 0.65 if candidate and not candidate_reasons else (0.4 if evidence else 0.0),
             "extraction_method": "rule_assisted",
@@ -283,8 +378,15 @@ def build_observations(
     for definition in registry["parameters"]:
         strategy = definition["source_spec"]["strategy"]
         if strategy == "financial_statement":
+            direct_cards = _financial_cards(
+                definition, financial_facts, companies, analysis_summary, registry["registry_version"]
+            )
+            cards.extend(direct_cards)
             cards.extend(
-                _financial_cards(definition, financial_facts, companies, analysis_summary, registry["registry_version"])
+                _financial_search_cards(
+                    definition, chunks, companies, analysis_summary,
+                    registry["registry_version"], direct_cards,
+                )
             )
         elif strategy == "evidence_search":
             cards.extend(
@@ -301,7 +403,42 @@ def build_observations(
                 )
                 card["quality"]["review_reasons"] = ["external_data_not_connected"]
                 cards.append(card)
-    return sorted(cards, key=lambda card: (card["company"]["symbol"], card["parameter"]["id"], card["period"]["financial_year"]))
+    cards = sorted(
+        cards,
+        key=lambda card: (
+            card["company"]["symbol"], card["parameter"]["id"],
+            card["period"]["financial_year"], card["period"]["scope"],
+        ),
+    )
+    for card in cards:
+        validate_observation_card(card)
+    return cards
+
+
+def validate_observation_card(card: dict[str, Any]) -> None:
+    required = {
+        "schema_version", "card_id", "company", "period", "parameter", "status",
+        "value", "evidence", "quality", "provenance",
+    }
+    if set(card) != required:
+        raise ValueError(f"Observation card fields differ from schema: {sorted(set(card) ^ required)}")
+    if card["schema_version"] != "1.0":
+        raise ValueError("Observation card schema_version must be 1.0")
+    if card["status"] not in {"found", "not_disclosed", "not_applicable", "ambiguous", "review_required"}:
+        raise ValueError(f"Invalid observation status: {card['status']}")
+    if card["period"].get("scope") not in {"standalone", "consolidated", "mixed", "unknown"}:
+        raise ValueError(f"Invalid observation scope: {card['period'].get('scope')}")
+    confidence = card["quality"].get("confidence")
+    if not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1:
+        raise ValueError("Observation confidence must be between 0 and 1")
+    if card["quality"].get("extraction_method") not in {
+        "financial_table", "rule_assisted", "ai_assisted", "human_verified",
+    }:
+        raise ValueError("Invalid observation extraction_method")
+    for evidence in card["evidence"]:
+        missing = {"document_type", "source_file", "page", "excerpt"} - evidence.keys()
+        if missing or not isinstance(evidence.get("page"), int) or evidence["page"] < 1:
+            raise ValueError(f"Invalid observation evidence: missing={sorted(missing)}")
 
 
 def build_review_queue(
@@ -319,7 +456,9 @@ def build_review_queue(
                 "symbol": card["company"]["symbol"],
                 "period": card["period"]["financial_year"],
                 "parameter_id": card["parameter"]["id"],
-                "question": definition["source_spec"].get("extraction_question"),
+                "question": definition["source_spec"].get("extraction_question") or (
+                    f"Calculate or verify {definition['name']} from the cited evidence."
+                ),
                 "allowed_values": definition["value_spec"].get("allowed_values", []),
                 "suggested_code": card["value"].get("normalized_code"),
                 "review_reasons": card["quality"]["review_reasons"],

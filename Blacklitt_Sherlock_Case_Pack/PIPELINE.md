@@ -6,8 +6,9 @@
 2. `verify` checks file integrity, provenance and required annual-report coverage.
 3. `analyze` selects one annual report per company and reporting period.
 4. The document reader creates full text and a page-by-page citation ledger.
-5. The statement reader extracts high-value balance sheet, profit-and-loss and
-   cash-flow facts, including the current and prior-year values.
+5. The statement reader extracts every row from both standalone and
+   consolidated balance sheets, profit-and-loss statements and cash-flow
+   statements, including the current and prior-year values.
 6. Finvariant checks only complete accounting equations. Incomplete subtotals
    are not treated as failures.
 7. Deterministic red-flag rules run over the cited facts and collected document
@@ -24,6 +25,8 @@
     become structured observation cards.
 12. Narrative conclusions that need interpretation are placed in the review
     queue for AI-assisted classification and human approval.
+    Formula-based financial parameters are also placed there with their cited
+    component evidence when an exact value cannot yet be calculated safely.
 13. The system generates time, peer and configured-norm comparisons, then
     writes research JSONL and SQLite outputs to `parameter_store/`. Financial
     Excel files are stored inside each company's `document_store/` folder.

@@ -6,7 +6,8 @@ import pytest
 from openpyxl import load_workbook
 
 from blacklitt_data.parameters.pipeline import build_parameter_layer
-from blacklitt_data.parameters.registry import validate_definition
+from blacklitt_data.parameters.observations import _financial_search_cards
+from blacklitt_data.parameters.registry import applies_to, load_registry, validate_definition
 
 
 def _definition(parameter_id, *, strategy, data_type, line_item=None, allowed_values=None):
@@ -47,6 +48,51 @@ def test_categorical_definition_requires_dropdown_values():
     definition = _definition("policy_method", strategy="evidence_search", data_type="categorical")
     with pytest.raises(ValueError, match="allowed_values"):
         validate_definition(definition)
+
+
+def test_supplied_parameter_list_is_valid_and_can_include_drafts():
+    parameter_file = Path(__file__).parents[1] / "parameters.json"
+    registry = load_registry(parameter_file, active_only=False)
+    assert registry["registry_id"] == "parameters_registry"
+    assert len(registry["parameters"]) == 70
+    assert {item["version"]["status"] for item in registry["parameters"]} == {"draft"}
+
+
+def test_auto_taxonomy_matches_the_current_company_universe():
+    definition = _definition("auto_policy", strategy="evidence_search", data_type="categorical", allowed_values=[
+        {"code": "yes", "label": "Yes", "definition": "The policy applies."}
+    ])
+    definition["applicability"] = {
+        "sectors": ["Auto"],
+        "subsectors": ["component_maker", "passenger_vehicle_oem", "two_wheeler_oem"],
+    }
+    assert applies_to(definition, "Auto", "Automobile and Auto Components") is True
+
+
+def test_formula_parameter_creates_cited_review_card():
+    definition = _definition(
+        "warranty_ratio", strategy="financial_statement", data_type="percentage",
+        line_item="Closing provision for warranty / prior-year revenue from operations",
+    )
+    definition["applicability"] = {"sectors": ["Auto"], "subsectors": ["all"]}
+    companies = {
+        "MARUTI": {
+            "name": "Maruti Suzuki India Ltd.", "symbol": "MARUTI", "isin": "INE585B01010",
+            "sector": "Auto", "subsector": "Automobile and Auto Components",
+        }
+    }
+    chunks = [{
+        "chunk_id": "chunk-1", "symbol": "MARUTI", "period": "FY2025-26",
+        "document_type": "annual_report", "source_file": "report.pdf", "page": 100,
+        "text": "The closing provision for warranty is disclosed in the provision movement.",
+        "section": "Provisions",
+    }]
+    summary = {"analysis_run_id": "analysis-1", "results": [{"symbol": "MARUTI", "period": "FY2025-26"}]}
+    cards = _financial_search_cards(definition, chunks, companies, summary, "1.0.0", [])
+    assert len(cards) == 1
+    assert cards[0]["status"] == "review_required"
+    assert cards[0]["evidence"][0]["page"] == 100
+    assert "derived_metric_calculation_required" in cards[0]["quality"]["review_reasons"]
 
 
 def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp_path):
@@ -204,6 +250,7 @@ def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp
         card for card in cards
         if card["parameter"]["id"] == "revenue_from_operations"
         and card["period"]["financial_year"] == "FY2025-26"
+        and card["period"]["scope"] == "standalone"
     )
     qualitative_card = next(card for card in cards if card["parameter"]["id"] == "revenue_recognition_method")
     assert financial_card["value"]["normalized_value"] == 10_000_000

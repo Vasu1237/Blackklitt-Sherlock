@@ -15,10 +15,14 @@ dataset:
 ## Define sector parameters
 
 Copy `config/parameters/mvp_parameters.json` and edit the copy. Every parameter
-must follow `config/parameters/parameter_definition.schema.json`.
+must follow `config/parameters/parameter_definition.schema.json`. The loader
+accepts either a versioned registry object or a plain JSON list of definition
+cards such as `parameters.json`.
 
 Use `financial_statement` when a parameter maps to an exact standardized line
-item. Use `evidence_search` for policies, explanations and disclosures. Use
+item. A financial formula may also use this strategy: the agent searches for
+its components and creates a cited review card rather than inventing a result.
+Use `evidence_search` for policies, explanations and disclosures. Use
 `external_data` for a source that has not yet been connected.
 
 Categorical parameters must define mutually exclusive dropdown values. Missing
@@ -39,6 +43,18 @@ From the `Blacklitt_Sherlock_Case_Pack` folder:
 Use `--documents all` when the evidence index should include every unique PDF
 downloaded in the linked ingestion run. The faster `analyzed` option indexes the
 annual reports already processed by the analysis pipeline.
+
+Draft cards are excluded by default. To test the supplied Auto-sector draft
+definitions against only Auto companies, run:
+
+```powershell
+.venv\Scripts\blacklitt-data.exe parameterize `
+  --parameters parameters.json `
+  --analysis-run latest `
+  --documents all `
+  --sector Auto `
+  --include-drafts
+```
 
 ## Output
 

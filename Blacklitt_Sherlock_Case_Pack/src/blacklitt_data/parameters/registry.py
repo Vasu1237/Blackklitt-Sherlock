@@ -83,7 +83,18 @@ def validate_definition(definition: dict[str, Any]) -> None:
 
 
 def load_registry(path: Path, active_only: bool = True) -> dict[str, Any]:
-    registry = json.loads(path.read_text(encoding="utf-8"))
+    loaded = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(loaded, list):
+        registry = {
+            "registry_id": f"{path.stem}_registry",
+            "registry_version": "1.0.0",
+            "description": f"Parameter definitions loaded from {path.name}.",
+            "parameters": loaded,
+        }
+    elif isinstance(loaded, dict):
+        registry = loaded
+    else:
+        raise ValueError("parameter registry must be a JSON object or a list of definitions")
     _required(registry, {"registry_id", "registry_version", "parameters"}, "parameter registry")
     ids: set[str] = set()
     selected = []
@@ -95,11 +106,23 @@ def load_registry(path: Path, active_only: bool = True) -> dict[str, Any]:
         ids.add(parameter_id)
         if not active_only or definition["version"]["status"] == "active":
             selected.append(definition)
+    if not selected:
+        suffix = "; use --include-drafts to test draft cards" if active_only else ""
+        raise ValueError(f"No parameter definitions were selected{suffix}")
     return {**registry, "parameters": selected}
 
 
 def applies_to(definition: dict[str, Any], sector: str, subsector: str) -> bool:
     applicability = definition["applicability"]
-    sectors = applicability["sectors"]
-    subsectors = applicability["subsectors"]
-    return ("*" in sectors or sector in sectors) and ("*" in subsectors or subsector in subsectors)
+    sectors = {str(value).casefold() for value in applicability["sectors"]}
+    subsectors = {str(value).casefold() for value in applicability["subsectors"]}
+    sector_match = bool({"*", "all"} & sectors) or sector.casefold() in sectors
+    subsector_match = bool({"*", "all"} & subsectors) or subsector.casefold() in subsectors
+    auto_groups = {"component_maker", "passenger_vehicle_oem", "two_wheeler_oem"}
+    if (
+        sector.casefold() == "auto"
+        and subsector.casefold() == "automobile and auto components"
+        and auto_groups.issubset(subsectors)
+    ):
+        subsector_match = True
+    return sector_match and subsector_match

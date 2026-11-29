@@ -58,6 +58,13 @@ def parser() -> argparse.ArgumentParser:
         "--documents", choices=("analyzed", "all"), default="analyzed",
         help="index analyzed annual reports or every unique downloaded PDF",
     )
+    parameterize.add_argument(
+        "--include-drafts", action="store_true",
+        help="include draft parameter definitions in this run",
+    )
+    parameterize.add_argument(
+        "--sector", help="only build cards for companies in this sector",
+    )
 
     sub.add_parser("status", help="show company and document coverage")
     return p
@@ -106,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
                 universe_file=args.universe,
                 ingestion_store=args.ingestion_store,
                 document_scope=args.documents,
+                include_drafts=args.include_drafts,
+                sector_filter=args.sector,
                 progress=print,
             )
             print(json.dumps(result, indent=2))
