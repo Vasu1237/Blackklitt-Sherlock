@@ -1,0 +1,105 @@
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+
+DATA_TYPES = {"categorical", "number", "percentage", "currency", "boolean", "date", "text"}
+STRATEGIES = {"financial_statement", "evidence_search", "external_data"}
+CATEGORIES = {
+    "financial_statement", "accounting_policy", "operating_metric", "auditor",
+    "governance", "litigation", "external_data",
+}
+MISSING_STATUSES = {"not_disclosed", "not_applicable", "ambiguous", "review_required"}
+ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]*$")
+
+
+def _required(obj: dict[str, Any], fields: set[str], where: str) -> None:
+    missing = sorted(fields - obj.keys())
+    if missing:
+        raise ValueError(f"{where} is missing required fields: {', '.join(missing)}")
+
+
+def validate_definition(definition: dict[str, Any]) -> None:
+    _required(
+        definition,
+        {"parameter_id", "name", "description", "applicability", "category", "value_spec",
+         "source_spec", "comparison_spec", "quality_spec", "version"},
+        "parameter definition",
+    )
+    parameter_id = str(definition["parameter_id"])
+    if not ID_PATTERN.fullmatch(parameter_id):
+        raise ValueError(f"Invalid parameter_id: {parameter_id}")
+    if definition["category"] not in CATEGORIES:
+        raise ValueError(f"{parameter_id}: invalid category {definition['category']}")
+
+    applicability = definition["applicability"]
+    _required(applicability, {"sectors", "subsectors"}, f"{parameter_id}.applicability")
+    if not applicability["sectors"] or not applicability["subsectors"]:
+        raise ValueError(f"{parameter_id}: sectors and subsectors cannot be empty")
+
+    value_spec = definition["value_spec"]
+    _required(value_spec, {"data_type", "missing_statuses"}, f"{parameter_id}.value_spec")
+    data_type = value_spec["data_type"]
+    if data_type not in DATA_TYPES:
+        raise ValueError(f"{parameter_id}: invalid data_type {data_type}")
+    invalid_statuses = set(value_spec["missing_statuses"]) - MISSING_STATUSES
+    if invalid_statuses:
+        raise ValueError(f"{parameter_id}: invalid missing statuses {sorted(invalid_statuses)}")
+    allowed = value_spec.get("allowed_values", [])
+    if data_type == "categorical" and not allowed:
+        raise ValueError(f"{parameter_id}: categorical parameters require allowed_values")
+    codes = [item.get("code") for item in allowed]
+    if len(codes) != len(set(codes)) or any(not code for code in codes):
+        raise ValueError(f"{parameter_id}: allowed value codes must be present and unique")
+
+    source_spec = definition["source_spec"]
+    _required(source_spec, {"strategy", "preferred_documents", "evidence_required"}, f"{parameter_id}.source_spec")
+    strategy = source_spec["strategy"]
+    if strategy not in STRATEGIES:
+        raise ValueError(f"{parameter_id}: invalid source strategy {strategy}")
+    if strategy == "financial_statement" and not source_spec.get("financial_line_item"):
+        raise ValueError(f"{parameter_id}: financial_statement strategy requires financial_line_item")
+    if strategy == "evidence_search":
+        if not source_spec.get("search_terms") or not source_spec.get("extraction_question"):
+            raise ValueError(f"{parameter_id}: evidence_search requires search_terms and extraction_question")
+
+    comparison = definition["comparison_spec"]
+    _required(comparison, {"time_series", "peer", "norm", "peer_group"}, f"{parameter_id}.comparison_spec")
+    if comparison["norm"] and not comparison.get("norm_rule"):
+        raise ValueError(f"{parameter_id}: norm comparison requires norm_rule")
+
+    quality = definition["quality_spec"]
+    _required(quality, {"minimum_confidence", "human_review_when"}, f"{parameter_id}.quality_spec")
+    if not 0 <= float(quality["minimum_confidence"]) <= 1:
+        raise ValueError(f"{parameter_id}: minimum_confidence must be between 0 and 1")
+
+    version = definition["version"]
+    _required(version, {"definition_version", "status", "effective_from"}, f"{parameter_id}.version")
+    if version["status"] not in {"draft", "active", "retired"}:
+        raise ValueError(f"{parameter_id}: invalid definition status")
+
+
+def load_registry(path: Path, active_only: bool = True) -> dict[str, Any]:
+    registry = json.loads(path.read_text(encoding="utf-8"))
+    _required(registry, {"registry_id", "registry_version", "parameters"}, "parameter registry")
+    ids: set[str] = set()
+    selected = []
+    for definition in registry["parameters"]:
+        validate_definition(definition)
+        parameter_id = definition["parameter_id"]
+        if parameter_id in ids:
+            raise ValueError(f"Duplicate parameter_id: {parameter_id}")
+        ids.add(parameter_id)
+        if not active_only or definition["version"]["status"] == "active":
+            selected.append(definition)
+    return {**registry, "parameters": selected}
+
+
+def applies_to(definition: dict[str, Any], sector: str, subsector: str) -> bool:
+    applicability = definition["applicability"]
+    sectors = applicability["sectors"]
+    subsectors = applicability["subsectors"]
+    return ("*" in sectors or sector in sectors) and ("*" in subsectors or subsector in subsectors)

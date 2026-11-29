@@ -16,6 +16,17 @@
    coverage is at least 95%, and the accounting checks pass.
 9. When two periods are available, paragraph-level year-on-year changes are
    written to the company comparison folder.
+10. `parameterize` loads the approved Parameter Definition Cards and creates
+    cited evidence chunks from the collected documents.
+11. Financial statement figures are normalized into the Excel-ready financial
+    table; narrative parameters become structured observation cards.
+12. Narrative conclusions that need interpretation are placed in the review
+    queue for AI-assisted classification and human approval.
+13. The system generates time, peer and configured-norm comparisons, then
+    writes JSONL, SQLite and Excel outputs to `parameter_store/`.
+
+The parameter layer, its input format and its output folders are documented in
+`PARAMETER_SYSTEM.md`.
 
 ## Reused public components
 

@@ -1,0 +1,108 @@
+{
+  "registry_id": "blacklitt_mvp_parameters",
+  "registry_version": "1.0.0",
+  "description": "Starter registry demonstrating common financial parameters and one qualitative parameter for each sector.",
+  "parameters": [
+    {
+      "parameter_id": "revenue_from_operations",
+      "name": "Revenue from operations",
+      "description": "Reported revenue from the main operating activities of the company.",
+      "applicability": {"sectors": ["*"], "subsectors": ["*"]},
+      "category": "financial_statement",
+      "value_spec": {"data_type": "currency", "unit": "reported_currency", "missing_statuses": ["not_disclosed", "not_applicable", "ambiguous", "review_required"]},
+      "source_spec": {"strategy": "financial_statement", "financial_line_item": "Revenue from Operations", "preferred_documents": ["annual_report"], "evidence_required": true, "minimum_evidence_items": 1},
+      "comparison_spec": {"time_series": true, "peer": true, "norm": false, "peer_group": "subsector", "direction": "neutral", "norm_rule": null},
+      "quality_spec": {"minimum_confidence": 0.95, "human_review_when": ["unit_unknown", "scope_unknown", "accounting_validation_failed"]},
+      "version": {"definition_version": "1.0.0", "status": "active", "effective_from": "FY2024-25", "owner": "Blacklitt research", "notes": "Use normalized INR only for peer comparison."}
+    },
+    {
+      "parameter_id": "profit_for_year",
+      "name": "Profit for the year",
+      "description": "Profit after total tax expense for the financial year.",
+      "applicability": {"sectors": ["*"], "subsectors": ["*"]},
+      "category": "financial_statement",
+      "value_spec": {"data_type": "currency", "unit": "reported_currency", "missing_statuses": ["not_disclosed", "not_applicable", "ambiguous", "review_required"]},
+      "source_spec": {"strategy": "financial_statement", "financial_line_item": "Profit for the Year", "preferred_documents": ["annual_report"], "evidence_required": true, "minimum_evidence_items": 1},
+      "comparison_spec": {"time_series": true, "peer": true, "norm": false, "peer_group": "subsector", "direction": "neutral", "norm_rule": null},
+      "quality_spec": {"minimum_confidence": 0.95, "human_review_when": ["unit_unknown", "scope_unknown", "accounting_validation_failed"]},
+      "version": {"definition_version": "1.0.0", "status": "active", "effective_from": "FY2024-25", "owner": "Blacklitt research", "notes": "Use normalized INR only for peer comparison."}
+    },
+    {
+      "parameter_id": "operating_cash_flow",
+      "name": "Net cash from operating activities",
+      "description": "Net cash generated from or used by operating activities during the year.",
+      "applicability": {"sectors": ["*"], "subsectors": ["*"]},
+      "category": "financial_statement",
+      "value_spec": {"data_type": "currency", "unit": "reported_currency", "missing_statuses": ["not_disclosed", "not_applicable", "ambiguous", "review_required"]},
+      "source_spec": {"strategy": "financial_statement", "financial_line_item": "Net Cash from Operating Activities", "preferred_documents": ["annual_report"], "evidence_required": true, "minimum_evidence_items": 1},
+      "comparison_spec": {"time_series": true, "peer": true, "norm": false, "peer_group": "subsector", "direction": "neutral", "norm_rule": null},
+      "quality_spec": {"minimum_confidence": 0.95, "human_review_when": ["unit_unknown", "scope_unknown", "accounting_validation_failed"]},
+      "version": {"definition_version": "1.0.0", "status": "active", "effective_from": "FY2024-25", "owner": "Blacklitt research", "notes": "Use normalized INR only for peer comparison."}
+    },
+    {
+      "parameter_id": "revenue_recognition_method",
+      "name": "Revenue recognition method",
+      "description": "The principal timing and basis used to recognise revenue from real-estate projects.",
+      "applicability": {"sectors": ["Realty"], "subsectors": ["*"]},
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "categorical",
+        "unit": null,
+        "allowed_values": [
+          {"code": "point_in_time", "label": "Point in time", "definition": "Revenue is recognised when control, possession or handover occurs.", "aliases": ["point in time", "control passes", "transfer of control", "upon possession", "on handover"]},
+          {"code": "over_time", "label": "Over time", "definition": "Revenue is recognised as performance occurs, commonly using progress or cost-to-cost.", "aliases": ["over time", "percentage of completion", "cost-to-cost", "measure of progress"]},
+          {"code": "mixed", "label": "Mixed", "definition": "Different material revenue streams use both point-in-time and over-time recognition.", "aliases": ["mixed basis", "both point in time and over time"]},
+          {"code": "other", "label": "Other", "definition": "A disclosed method that does not fit the standard options.", "aliases": []}
+        ],
+        "missing_statuses": ["not_disclosed", "not_applicable", "ambiguous", "review_required"]
+      },
+      "source_spec": {"strategy": "evidence_search", "preferred_documents": ["annual_report"], "search_terms": ["revenue recognition", "performance obligation", "control passes", "possession", "handover", "over time"], "extraction_question": "When and on what basis does the company recognise revenue from real-estate projects?", "evidence_required": true, "minimum_evidence_items": 1},
+      "comparison_spec": {"time_series": true, "peer": true, "norm": false, "peer_group": "subsector", "direction": "neutral", "norm_rule": null},
+      "quality_spec": {"minimum_confidence": 0.80, "human_review_when": ["multiple_dropdown_values_match", "no_direct_evidence", "policy_changed", "low_confidence"]},
+      "version": {"definition_version": "1.0.0", "status": "active", "effective_from": "FY2024-25", "owner": "Blacklitt research", "notes": "AI or human confirmation is required before a candidate becomes final."}
+    },
+    {
+      "parameter_id": "warranty_provision_basis",
+      "name": "Warranty provision basis",
+      "description": "The information and estimation method used to calculate warranty and recall provisions.",
+      "applicability": {"sectors": ["Auto"], "subsectors": ["*"]},
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "categorical", "unit": null,
+        "allowed_values": [
+          {"code": "historical_claims", "label": "Historical claims", "definition": "The estimate is primarily based on historical claim frequency and cost.", "aliases": ["historical information", "historical claims", "past claim experience"]},
+          {"code": "expected_cost_model", "label": "Expected-cost model", "definition": "The estimate is based on expected warranty or recall costs.", "aliases": ["estimated warranty claims", "expected warranty cost", "best estimate"]},
+          {"code": "mixed", "label": "Mixed", "definition": "Historical experience and forward-looking adjustments are both material.", "aliases": ["historical information and management estimates"]},
+          {"code": "other", "label": "Other", "definition": "A disclosed method outside the standard choices.", "aliases": []}
+        ],
+        "missing_statuses": ["not_disclosed", "not_applicable", "ambiguous", "review_required"]
+      },
+      "source_spec": {"strategy": "evidence_search", "preferred_documents": ["annual_report"], "search_terms": ["warranty provision", "product recall", "warranty claims", "historical information"], "extraction_question": "How does the company estimate its warranty and product-recall provision?", "evidence_required": true, "minimum_evidence_items": 1},
+      "comparison_spec": {"time_series": true, "peer": true, "norm": false, "peer_group": "subsector", "direction": "neutral", "norm_rule": null},
+      "quality_spec": {"minimum_confidence": 0.80, "human_review_when": ["multiple_dropdown_values_match", "no_direct_evidence", "low_confidence"]},
+      "version": {"definition_version": "1.0.0", "status": "active", "effective_from": "FY2024-25", "owner": "Blacklitt research", "notes": "AI or human confirmation is required before a candidate becomes final."}
+    },
+    {
+      "parameter_id": "contract_revenue_method",
+      "name": "Contract revenue recognition method",
+      "description": "The principal method used to recognise revenue from engineering, construction or EPC contracts.",
+      "applicability": {"sectors": ["Capital Goods"], "subsectors": ["*"]},
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "categorical", "unit": null,
+        "allowed_values": [
+          {"code": "over_time_cost_to_cost", "label": "Over time – cost-to-cost", "definition": "Revenue is recognised over time using costs incurred relative to expected total costs.", "aliases": ["cost-to-cost", "cost based input method", "cost based input"]},
+          {"code": "over_time_other", "label": "Over time – other measure", "definition": "Revenue is recognised over time using a measure other than cost-to-cost.", "aliases": ["over time", "measure of progress"]},
+          {"code": "point_in_time", "label": "Point in time", "definition": "Revenue is recognised when control of the completed output transfers.", "aliases": ["point in time", "transfer of control"]},
+          {"code": "mixed", "label": "Mixed", "definition": "Material contract streams use more than one recognition method.", "aliases": ["mixed basis"]},
+          {"code": "other", "label": "Other", "definition": "A disclosed method outside the standard choices.", "aliases": []}
+        ],
+        "missing_statuses": ["not_disclosed", "not_applicable", "ambiguous", "review_required"]
+      },
+      "source_spec": {"strategy": "evidence_search", "preferred_documents": ["annual_report"], "search_terms": ["contract revenue", "performance obligation", "cost-to-cost", "input method", "over time"], "extraction_question": "How does the company measure and recognise revenue from engineering, construction or EPC contracts?", "evidence_required": true, "minimum_evidence_items": 1},
+      "comparison_spec": {"time_series": true, "peer": true, "norm": false, "peer_group": "subsector", "direction": "neutral", "norm_rule": null},
+      "quality_spec": {"minimum_confidence": 0.80, "human_review_when": ["multiple_dropdown_values_match", "no_direct_evidence", "low_confidence"]},
+      "version": {"definition_version": "1.0.0", "status": "active", "effective_from": "FY2024-25", "owner": "Blacklitt research", "notes": "AI or human confirmation is required before a candidate becomes final."}
+    }
+  ]
+}

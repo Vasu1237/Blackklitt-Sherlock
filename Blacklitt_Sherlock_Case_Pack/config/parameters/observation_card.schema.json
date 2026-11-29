@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blacklitt.local/schemas/observation-card-v1.json",
+  "title": "Blacklitt observation card",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "card_id", "company", "period", "parameter", "status", "value", "evidence", "quality", "provenance"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "card_id": {"type": "string"},
+    "company": {
+      "type": "object",
+      "required": ["name", "symbol", "sector", "subsector"],
+      "properties": {
+        "name": {"type": "string"}, "symbol": {"type": "string"},
+        "isin": {"type": ["string", "null"]}, "sector": {"type": "string"},
+        "subsector": {"type": "string"}
+      }
+    },
+    "period": {
+      "type": "object",
+      "required": ["financial_year", "scope"],
+      "properties": {
+        "financial_year": {"type": "string"},
+        "scope": {"enum": ["standalone", "consolidated", "mixed", "unknown"]}
+      }
+    },
+    "parameter": {
+      "type": "object",
+      "required": ["id", "name", "definition_version"],
+      "properties": {
+        "id": {"type": "string"}, "name": {"type": "string"},
+        "definition_version": {"type": "string"}
+      }
+    },
+    "status": {"enum": ["found", "not_disclosed", "not_applicable", "ambiguous", "review_required"]},
+    "value": {
+      "type": "object",
+      "required": ["data_type"],
+      "properties": {
+        "data_type": {"type": "string"}, "normalized_code": {"type": ["string", "null"]},
+        "raw_value": {}, "reported_value": {"type": ["number", "null"]},
+        "normalized_value": {"type": ["number", "null"]}, "unit": {"type": ["string", "null"]},
+        "currency": {"type": ["string", "null"]}, "scale_multiplier": {"type": ["number", "null"]},
+        "explanation": {"type": ["string", "null"]}
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["document_type", "source_file", "page", "excerpt"],
+        "properties": {
+          "document_type": {"type": "string"}, "source_file": {"type": "string"},
+          "page": {"type": "integer", "minimum": 1}, "excerpt": {"type": "string"},
+          "chunk_id": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "required": ["confidence", "extraction_method", "requires_review"],
+      "properties": {
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "extraction_method": {"enum": ["financial_table", "rule_assisted", "ai_assisted", "human_verified"]},
+        "requires_review": {"type": "boolean"}, "review_reasons": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["analysis_run_id", "parameter_registry_version", "created_at"],
+      "properties": {
+        "analysis_run_id": {"type": "string"}, "parameter_registry_version": {"type": "string"},
+        "created_at": {"type": "string"}, "model": {"type": ["string", "null"]},
+        "model_prompt_version": {"type": ["string", "null"]}
+      }
+    }
+  }
+}

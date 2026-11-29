@@ -1,0 +1,311 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from .evidence import infer_scale, infer_scope, rank_evidence
+from .registry import applies_to
+
+
+def previous_financial_year(period: str) -> str | None:
+    if not period.startswith("FY") or "-" not in period:
+        return None
+    try:
+        start, end = period[2:].split("-", 1)
+        start_year = int(start)
+        end_year = int(end)
+    except ValueError:
+        return None
+    return f"FY{start_year - 1:04d}-{(end_year - 1) % 100:02d}"
+
+
+def _id(*parts: Any) -> str:
+    return hashlib.sha256("|".join(str(part) for part in parts).encode("utf-8")).hexdigest()[:24]
+
+
+def _page_lookup(result: dict[str, Any]) -> dict[int, str]:
+    path = Path(result["output"]) / "document" / "pages.json"
+    return {int(row["page"]): str(row.get("text") or "") for row in json.loads(path.read_text(encoding="utf-8"))}
+
+
+def collect_financial_facts(
+    analysis_summary: dict[str, Any], companies: dict[str, dict[str, str]],
+) -> list[dict[str, Any]]:
+    selected: dict[tuple[str, str, str, str, str], tuple[int, dict[str, Any]]] = {}
+    for result in analysis_summary["results"]:
+        symbol = result["symbol"]
+        company = companies.get(symbol)
+        if not company:
+            continue
+        pages = _page_lookup(result)
+        statements_path = Path(result["output"]) / "statements" / "statements.json"
+        statement_data = json.loads(statements_path.read_text(encoding="utf-8"))
+        for fact in statement_data.get("facts", []):
+            page = int(fact.get("page") or 0)
+            page_text = pages.get(page, "")
+            unit, currency, multiplier = infer_scale(page_text)
+            scope = infer_scope(page_text)
+            values = [
+                (result["period"], fact.get("value_1"), "reported_current_period", 2),
+                (previous_financial_year(result["period"]), fact.get("value_2"), "reported_comparative", 1),
+            ]
+            for period, value, origin, priority in values:
+                if period is None or not isinstance(value, (int, float)):
+                    continue
+                normalized = float(value) * multiplier if unit != "unknown" else None
+                record = {
+                    "fact_id": _id(symbol, period, scope, fact["statement"], fact["line_item"]),
+                    "symbol": symbol,
+                    "company_name": company["name"],
+                    "isin": company["isin"],
+                    "sector": company["sector"],
+                    "subsector": company["subsector"],
+                    "period": period,
+                    "scope": scope,
+                    "statement": fact["statement"],
+                    "line_item": fact["line_item"],
+                    "reported_value": float(value),
+                    "reported_unit": unit,
+                    "currency": currency,
+                    "scale_multiplier": multiplier if unit != "unknown" else None,
+                    "normalized_value_inr": normalized,
+                    "value_origin": origin,
+                    "source_file": fact.get("source_file") or result["source_pdf"],
+                    "source_page": page,
+                    "source_excerpt": str(fact.get("raw_label") or "")[:500],
+                    "extraction_method": fact.get("match") or statement_data.get("extraction_method"),
+                    "analysis_run_id": analysis_summary["analysis_run_id"],
+                }
+                key = (symbol, period, scope, fact["statement"], fact["line_item"])
+                if key not in selected or priority > selected[key][0]:
+                    selected[key] = (priority, record)
+    return sorted((item[1] for item in selected.values()), key=lambda row: (row["symbol"], row["period"], row["statement"], row["line_item"]))
+
+
+def _base_card(
+    definition: dict[str, Any], company: dict[str, str], period: str, scope: str,
+    analysis_run_id: str, registry_version: str,
+) -> dict[str, Any]:
+    created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return {
+        "schema_version": "1.0",
+        "card_id": _id(company["symbol"], period, scope, definition["parameter_id"], definition["version"]["definition_version"]),
+        "company": company,
+        "period": {"financial_year": period, "scope": scope},
+        "parameter": {
+            "id": definition["parameter_id"],
+            "name": definition["name"],
+            "definition_version": definition["version"]["definition_version"],
+        },
+        "status": "review_required",
+        "value": {
+            "data_type": definition["value_spec"]["data_type"],
+            "normalized_code": None,
+            "raw_value": None,
+            "reported_value": None,
+            "normalized_value": None,
+            "unit": definition["value_spec"].get("unit"),
+            "currency": None,
+            "scale_multiplier": None,
+            "explanation": None,
+        },
+        "evidence": [],
+        "quality": {
+            "confidence": 0.0,
+            "extraction_method": "rule_assisted",
+            "requires_review": True,
+            "review_reasons": [],
+        },
+        "provenance": {
+            "analysis_run_id": analysis_run_id,
+            "parameter_registry_version": registry_version,
+            "created_at": created_at,
+            "model": None,
+            "model_prompt_version": None,
+        },
+    }
+
+
+def _financial_cards(
+    definition: dict[str, Any], facts: list[dict[str, Any]], companies: dict[str, dict[str, str]],
+    analysis_summary: dict[str, Any], registry_version: str,
+) -> list[dict[str, Any]]:
+    line_item = definition["source_spec"]["financial_line_item"]
+    cards = []
+    result_by_symbol = {result["symbol"]: result for result in analysis_summary["results"]}
+    for fact in facts:
+        if fact["line_item"] != line_item:
+            continue
+        company = companies[fact["symbol"]]
+        if not applies_to(definition, company["sector"], company["subsector"]):
+            continue
+        card = _base_card(
+            definition, company, fact["period"], fact["scope"],
+            analysis_summary["analysis_run_id"], registry_version,
+        )
+        unit_unknown = fact["reported_unit"] == "unknown"
+        scope_unknown = fact["scope"] == "unknown"
+        validation_failed = not result_by_symbol[fact["symbol"]]["scorecard"]["gates"].get("accounting_invariants", False)
+        reasons = []
+        if unit_unknown:
+            reasons.append("unit_unknown")
+        if scope_unknown:
+            reasons.append("scope_unknown")
+        if validation_failed:
+            reasons.append("accounting_validation_failed")
+        card["status"] = "review_required" if reasons else "found"
+        card["value"].update(
+            {
+                "raw_value": fact["reported_value"],
+                "reported_value": fact["reported_value"],
+                "normalized_value": fact["normalized_value_inr"],
+                "unit": fact["reported_unit"],
+                "currency": fact["currency"],
+                "scale_multiplier": fact["scale_multiplier"],
+                "explanation": f"Reported as {fact['reported_value']:g} {fact['reported_unit']}.",
+            }
+        )
+        card["evidence"] = [
+            {
+                "document_type": "annual_report",
+                "source_file": fact["source_file"],
+                "page": fact["source_page"],
+                "excerpt": fact["source_excerpt"],
+                "chunk_id": None,
+            }
+        ]
+        card["quality"] = {
+            "confidence": 1.0 if not reasons else 0.7,
+            "extraction_method": "financial_table",
+            "requires_review": bool(reasons),
+            "review_reasons": reasons,
+        }
+        cards.append(card)
+    return cards
+
+
+def _categorical_candidate(definition: dict[str, Any], evidence: list[dict[str, Any]]) -> tuple[str | None, list[str]]:
+    combined = "\n".join(item["text"] for item in evidence).casefold()
+    matches: dict[str, int] = {}
+    for option in definition["value_spec"].get("allowed_values", []):
+        aliases = [alias.casefold() for alias in option.get("aliases", []) if alias.strip()]
+        count = sum(combined.count(alias) for alias in aliases)
+        if count:
+            matches[option["code"]] = count
+    if not matches:
+        return None, ["no_dropdown_value_matched"]
+    ordered = sorted(matches.items(), key=lambda item: (-item[1], item[0]))
+    if len(ordered) > 1 and ordered[0][1] == ordered[1][1]:
+        return None, ["multiple_dropdown_values_match"]
+    return ordered[0][0], (["multiple_dropdown_values_match"] if len(matches) > 1 else [])
+
+
+def _evidence_cards(
+    definition: dict[str, Any], chunks: list[dict[str, Any]], companies: dict[str, dict[str, str]],
+    analysis_summary: dict[str, Any], registry_version: str,
+) -> list[dict[str, Any]]:
+    cards = []
+    for result in analysis_summary["results"]:
+        company = companies.get(result["symbol"])
+        if not company or not applies_to(definition, company["sector"], company["subsector"]):
+            continue
+        evidence = rank_evidence(
+            chunks, symbol=company["symbol"], period=result["period"],
+            search_terms=definition["source_spec"].get("search_terms", []),
+            preferred_documents=definition["source_spec"].get("preferred_documents", []),
+        )
+        scope = infer_scope("\n".join(item["text"] for item in evidence)) if evidence else "unknown"
+        card = _base_card(
+            definition, company, result["period"], scope,
+            analysis_summary["analysis_run_id"], registry_version,
+        )
+        candidate, candidate_reasons = _categorical_candidate(definition, evidence)
+        reasons = list(candidate_reasons)
+        if not evidence:
+            reasons.append("no_direct_evidence")
+        if candidate is not None:
+            option = next(item for item in definition["value_spec"]["allowed_values"] if item["code"] == candidate)
+            card["value"].update(
+                {
+                    "normalized_code": candidate,
+                    "raw_value": option["label"],
+                    "explanation": "Automatic dropdown candidate; AI or human confirmation is required.",
+                }
+            )
+        card["evidence"] = [
+            {
+                "document_type": item["document_type"],
+                "source_file": item["source_file"],
+                "page": item["page"],
+                "excerpt": item["text"][:1200],
+                "chunk_id": item["chunk_id"],
+            }
+            for item in evidence
+        ]
+        card["quality"] = {
+            "confidence": 0.65 if candidate and not candidate_reasons else (0.4 if evidence else 0.0),
+            "extraction_method": "rule_assisted",
+            "requires_review": True,
+            "review_reasons": sorted(set(reasons or ["ai_or_human_confirmation_required"])),
+        }
+        cards.append(card)
+    return cards
+
+
+def build_observations(
+    registry: dict[str, Any], analysis_summary: dict[str, Any], companies: dict[str, dict[str, str]],
+    chunks: list[dict[str, Any]], financial_facts: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    cards = []
+    for definition in registry["parameters"]:
+        strategy = definition["source_spec"]["strategy"]
+        if strategy == "financial_statement":
+            cards.extend(
+                _financial_cards(definition, financial_facts, companies, analysis_summary, registry["registry_version"])
+            )
+        elif strategy == "evidence_search":
+            cards.extend(
+                _evidence_cards(definition, chunks, companies, analysis_summary, registry["registry_version"])
+            )
+        else:
+            for result in analysis_summary["results"]:
+                company = companies.get(result["symbol"])
+                if not company or not applies_to(definition, company["sector"], company["subsector"]):
+                    continue
+                card = _base_card(
+                    definition, company, result["period"], "unknown",
+                    analysis_summary["analysis_run_id"], registry["registry_version"],
+                )
+                card["quality"]["review_reasons"] = ["external_data_not_connected"]
+                cards.append(card)
+    return sorted(cards, key=lambda card: (card["company"]["symbol"], card["parameter"]["id"], card["period"]["financial_year"]))
+
+
+def build_review_queue(
+    observations: list[dict[str, Any]], definitions: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    queue = []
+    for card in observations:
+        if not card["quality"]["requires_review"]:
+            continue
+        definition = definitions[card["parameter"]["id"]]
+        queue.append(
+            {
+                "queue_id": f"review_{card['card_id']}",
+                "card_id": card["card_id"],
+                "symbol": card["company"]["symbol"],
+                "period": card["period"]["financial_year"],
+                "parameter_id": card["parameter"]["id"],
+                "question": definition["source_spec"].get("extraction_question"),
+                "allowed_values": definition["value_spec"].get("allowed_values", []),
+                "suggested_code": card["value"].get("normalized_code"),
+                "review_reasons": card["quality"]["review_reasons"],
+                "evidence": card["evidence"],
+                "recommended_reviewer": "ai_then_human_if_uncertain",
+                "status": "pending",
+            }
+        )
+    return queue

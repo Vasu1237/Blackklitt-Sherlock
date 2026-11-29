@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://blacklitt.local/schemas/parameter-definition-v1.json",
+  "title": "Blacklitt parameter definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "parameter_id", "name", "description", "applicability", "category",
+    "value_spec", "source_spec", "comparison_spec", "quality_spec", "version"
+  ],
+  "properties": {
+    "parameter_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "name": {"type": "string", "minLength": 3},
+    "description": {"type": "string", "minLength": 10},
+    "applicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sectors", "subsectors"],
+      "properties": {
+        "sectors": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "subsectors": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    },
+    "category": {
+      "enum": [
+        "financial_statement", "accounting_policy", "operating_metric",
+        "auditor", "governance", "litigation", "external_data"
+      ]
+    },
+    "value_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["data_type", "missing_statuses"],
+      "properties": {
+        "data_type": {"enum": ["categorical", "number", "percentage", "currency", "boolean", "date", "text"]},
+        "allowed_values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["code", "label", "definition"],
+            "properties": {
+              "code": {"type": "string"},
+              "label": {"type": "string"},
+              "definition": {"type": "string"},
+              "aliases": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        },
+        "unit": {"type": ["string", "null"]},
+        "missing_statuses": {
+          "type": "array",
+          "items": {"enum": ["not_disclosed", "not_applicable", "ambiguous", "review_required"]}
+        }
+      }
+    },
+    "source_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["strategy", "preferred_documents", "evidence_required"],
+      "properties": {
+        "strategy": {"enum": ["financial_statement", "evidence_search", "external_data"]},
+        "financial_line_item": {"type": "string"},
+        "preferred_documents": {"type": "array", "items": {"type": "string"}},
+        "search_terms": {"type": "array", "items": {"type": "string"}},
+        "extraction_question": {"type": "string"},
+        "evidence_required": {"type": "boolean"},
+        "minimum_evidence_items": {"type": "integer", "minimum": 0}
+      }
+    },
+    "comparison_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time_series", "peer", "norm", "peer_group"],
+      "properties": {
+        "time_series": {"type": "boolean"},
+        "peer": {"type": "boolean"},
+        "norm": {"type": "boolean"},
+        "peer_group": {"enum": ["sector", "subsector", "custom"]},
+        "direction": {"enum": ["neutral", "higher_is_better", "lower_is_better", "higher_is_concern", "lower_is_concern"]},
+        "norm_rule": {
+          "type": ["object", "null"],
+          "properties": {
+            "type": {"enum": ["numeric_range", "target", "allowed_codes"]},
+            "minimum": {"type": "number"},
+            "maximum": {"type": "number"},
+            "target": {"type": "number"},
+            "tolerance": {"type": "number"},
+            "accepted_codes": {"type": "array", "items": {"type": "string"}},
+            "source": {"type": "string"}
+          }
+        }
+      }
+    },
+    "quality_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["minimum_confidence", "human_review_when"],
+      "properties": {
+        "minimum_confidence": {"type": "number", "minimum": 0, "maximum": 1},
+        "human_review_when": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["definition_version", "status", "effective_from"],
+      "properties": {
+        "definition_version": {"type": "string"},
+        "status": {"enum": ["draft", "active", "retired"]},
+        "effective_from": {"type": "string"},
+        "owner": {"type": "string"},
+        "notes": {"type": "string"}
+      }
+    }
+  }
+}

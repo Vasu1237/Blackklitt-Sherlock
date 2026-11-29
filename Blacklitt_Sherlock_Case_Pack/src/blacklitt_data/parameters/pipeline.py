@@ -1,0 +1,100 @@
+from __future__ import annotations
+
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+from .comparison import norm_comparisons, peer_comparisons, time_comparisons
+from .evidence import build_evidence_chunks, load_company_universe
+from .observations import build_observations, build_review_queue, collect_financial_facts
+from .registry import load_registry
+from .storage import write_database, write_jsonl, write_workbook
+
+
+def _analysis_run(store: Path, run_id: str) -> Path:
+    if run_id.lower() == "latest":
+        run_id = (store / "runs" / "LATEST").read_text(encoding="utf-8").strip()
+    path = store / "runs" / run_id
+    if not (path / "summary.json").exists():
+        raise ValueError(f"Analysis run not found: {path}")
+    return path
+
+
+def build_parameter_layer(
+    *, parameter_file: Path, analysis_store: Path = Path("analysis_store"),
+    analysis_run_id: str = "latest", output_store: Path = Path("parameter_store"),
+    universe_file: Path = Path("company_universe.csv"), ingestion_store: Path = Path("document_store"),
+    document_scope: str = "analyzed", progress: Callable[[str], None] = print,
+) -> dict[str, Any]:
+    if document_scope not in {"analyzed", "all"}:
+        raise ValueError("document_scope must be 'analyzed' or 'all'")
+    registry = load_registry(parameter_file)
+    definitions = registry["parameters"]
+    definition_map = {item["parameter_id"]: item for item in definitions}
+    analysis_run = _analysis_run(analysis_store, analysis_run_id)
+    analysis_summary = json.loads((analysis_run / "summary.json").read_text(encoding="utf-8"))
+    companies = load_company_universe(universe_file)
+
+    progress("Building searchable evidence records")
+    evidence = build_evidence_chunks(
+        analysis_summary, companies, document_scope=document_scope, ingestion_store=ingestion_store,
+    )
+    progress("Standardizing financial facts and units")
+    financial_facts = collect_financial_facts(analysis_summary, companies)
+    progress("Creating observation cards")
+    observations = build_observations(registry, analysis_summary, companies, evidence, financial_facts)
+    review_queue = build_review_queue(observations, definition_map)
+    progress("Building time, peer and norm comparisons")
+    time_rows = time_comparisons(observations, definition_map)
+    peer_rows = peer_comparisons(observations, definition_map)
+    norm_rows = norm_comparisons(observations, definition_map)
+
+    run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
+    run_dir = output_store / "runs" / run_id
+    write_jsonl(run_dir / "parameter_definitions.jsonl", definitions)
+    write_jsonl(run_dir / "evidence" / "evidence_chunks.jsonl", evidence)
+    write_jsonl(run_dir / "financial" / "financial_facts.jsonl", financial_facts)
+    write_jsonl(run_dir / "observations" / "observation_cards.jsonl", observations)
+    write_jsonl(run_dir / "review" / "review_queue.jsonl", review_queue)
+    write_jsonl(run_dir / "comparisons" / "time.jsonl", time_rows)
+    write_jsonl(run_dir / "comparisons" / "peers.jsonl", peer_rows)
+    write_jsonl(run_dir / "comparisons" / "norms.jsonl", norm_rows)
+    write_database(
+        run_dir / "warehouse.sqlite3", definitions=definitions, evidence=evidence,
+        financial_facts=financial_facts, observations=observations, review_queue=review_queue,
+        time_rows=time_rows, peer_rows=peer_rows, norm_rows=norm_rows,
+    )
+    workbook = run_dir / "workbooks" / "blacklitt_analysis_dataset.xlsx"
+    write_workbook(
+        workbook, definitions=definitions, financial_facts=financial_facts,
+        observations=observations, review_queue=review_queue, time_rows=time_rows,
+        peer_rows=peer_rows, norm_rows=norm_rows,
+    )
+    financial_cards = [card for card in observations if definition_map[card["parameter"]["id"]]["source_spec"]["strategy"] == "financial_statement"]
+    summary = {
+        "parameter_run_id": run_id,
+        "analysis_run_id": analysis_summary["analysis_run_id"],
+        "registry_id": registry["registry_id"],
+        "registry_version": registry["registry_version"],
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "document_scope": document_scope,
+        "counts": {
+            "parameter_definitions": len(definitions), "evidence_chunks": len(evidence),
+            "financial_facts": len(financial_facts), "observation_cards": len(observations),
+            "financial_cards_ready": sum(1 for card in financial_cards if card["status"] == "found"),
+            "review_queue": len(review_queue), "time_comparisons": len(time_rows),
+            "peer_comparisons": len(peer_rows), "norm_comparisons": len(norm_rows),
+        },
+        "outputs": {
+            "run_directory": str(run_dir.resolve()),
+            "database": str((run_dir / "warehouse.sqlite3").resolve()),
+            "excel_workbook": str(workbook.resolve()),
+            "observation_cards": str((run_dir / "observations" / "observation_cards.jsonl").resolve()),
+            "review_queue": str((run_dir / "review" / "review_queue.jsonl").resolve()),
+        },
+    }
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (output_store / "runs" / "LATEST").write_text(run_id, encoding="utf-8")
+    return summary

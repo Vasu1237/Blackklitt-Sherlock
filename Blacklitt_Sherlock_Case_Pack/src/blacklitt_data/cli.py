@@ -7,6 +7,7 @@ from pathlib import Path
 from .catalog import connect, load_companies, status_summary
 from .collector import DEFAULT_STORE, collect_documents, verify_run
 from .analysis import analyze_ingestion_run
+from .parameters import build_parameter_layer
 
 
 ROOT = Path.cwd()
@@ -41,6 +42,22 @@ def parser() -> argparse.ArgumentParser:
     analyze.add_argument("--output", type=Path, default=Path("analysis_store"))
     analyze.add_argument("--symbol")
     analyze.add_argument("--no-docling", action="store_true")
+
+    parameterize = sub.add_parser(
+        "parameterize", help="build parameter cards, financial tables and comparison outputs"
+    )
+    parameterize.add_argument(
+        "--parameters", type=Path, required=True, help="sector parameter registry JSON"
+    )
+    parameterize.add_argument("--analysis-store", type=Path, default=Path("analysis_store"))
+    parameterize.add_argument("--analysis-run", default="latest")
+    parameterize.add_argument("--output", type=Path, default=Path("parameter_store"))
+    parameterize.add_argument("--universe", type=Path, default=Path("company_universe.csv"))
+    parameterize.add_argument("--ingestion-store", type=Path, default=DEFAULT_STORE)
+    parameterize.add_argument(
+        "--documents", choices=("analyzed", "all"), default="analyzed",
+        help="index analyzed annual reports or every unique downloaded PDF",
+    )
 
     sub.add_parser("status", help="show company and document coverage")
     return p
@@ -80,6 +97,19 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(json.dumps(result, indent=2))
             return 0 if result["ready"] == result["annual_reports_analyzed"] else 1
+        if args.command == "parameterize":
+            result = build_parameter_layer(
+                parameter_file=args.parameters,
+                analysis_store=args.analysis_store,
+                analysis_run_id=args.analysis_run,
+                output_store=args.output,
+                universe_file=args.universe,
+                ingestion_store=args.ingestion_store,
+                document_scope=args.documents,
+                progress=print,
+            )
+            print(json.dumps(result, indent=2))
+            return 0
     finally:
         db.close()
     return 2
