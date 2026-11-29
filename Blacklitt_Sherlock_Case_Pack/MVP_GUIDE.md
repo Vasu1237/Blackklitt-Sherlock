@@ -50,9 +50,9 @@ The whole `document_store/` folder is ignored by Git.
 ## Run from the VS Code terminal
 
 ```powershell
-Set-Location "C:\Users\DELL\Downloads\Blacklitt Case Comp\Blacklitt_Sherlock_Case_Pack"
+Set-Location "C:\Users\DELL\Desktop\Blacklitt Case Comp\Blacklitt_Sherlock_Case_Pack"
 py -3 -m venv .venv
-.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.venv\Scripts\python.exe -m pip install -e ".[analysis,dev]"
 .venv\Scripts\blacklitt-data.exe init
 Copy-Item input\company_names.example.txt input\company_names.txt
 # Edit input\company_names.txt before running the next command.
@@ -73,6 +73,49 @@ Import-Csv document_store\runs\$(Get-Content document_store\runs\LATEST)\coverag
 
 Do not start extraction unless `ready_for_extraction` in `summary.json` and
 `passed` in `verification.json` are both `true`.
+
+## Run the extraction and checking pipeline
+
+After collection and verification pass, analyze every annual report in the
+latest ingestion run:
+
+```powershell
+.venv\Scripts\blacklitt-data.exe analyze --run latest --no-docling
+```
+
+To test one company first, use its NSE symbol:
+
+```powershell
+.venv\Scripts\blacklitt-data.exe analyze --run latest --no-docling --symbol MARUTI
+```
+
+The command returns exit code `0` only when every selected report passes the
+extraction and accounting checks. Results are written under:
+
+```text
+analysis_store/
+  runs/<RUN_ID>/
+    summary.json
+    companies/<SYMBOL>/<REPORTING_PERIOD>/
+      document/document.md             full extracted text
+      document/pages.json              page-by-page citation ledger
+      statements/statements.json       structured financial facts
+      statements/financial_statements.xlsx
+      validation/invariants.json       accounting equation checks
+      red_flags.json                   deterministic review flags
+      scorecard.json                   readiness decision
+  runs/LATEST
+```
+
+The pipeline uses the annual-report extractor when needed and a Blacklitt
+reader for exchange PDFs that contain two printed pages per PDF page. Every
+financial fact keeps its source PDF and page number. Do not send a report to the
+later agent stages unless `ready_for_agent_analysis` is `true` in its
+`scorecard.json`.
+
+Docling is optional for richer document structure and is deliberately kept out
+of the default install because it is large. Install `.[docling]` and omit
+`--no-docling` only when that extra structure is required.
 
 ## Re-running
 

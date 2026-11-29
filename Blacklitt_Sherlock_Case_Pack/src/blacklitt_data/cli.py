@@ -6,6 +6,7 @@ from pathlib import Path
 
 from .catalog import connect, load_companies, status_summary
 from .collector import DEFAULT_STORE, collect_documents, verify_run
+from .analysis import analyze_ingestion_run
 
 
 ROOT = Path.cwd()
@@ -31,6 +32,15 @@ def parser() -> argparse.ArgumentParser:
     verify = sub.add_parser("verify", help="check downloaded PDFs, hashes and annual-report coverage")
     verify.add_argument("--run", default="latest")
     verify.add_argument("--store", type=Path, default=DEFAULT_STORE)
+
+    analyze = sub.add_parser(
+        "analyze", help="extract, validate, compare and score downloaded annual reports"
+    )
+    analyze.add_argument("--run", default="latest", help="ingestion run id or latest")
+    analyze.add_argument("--store", type=Path, default=DEFAULT_STORE)
+    analyze.add_argument("--output", type=Path, default=Path("analysis_store"))
+    analyze.add_argument("--symbol")
+    analyze.add_argument("--no-docling", action="store_true")
 
     sub.add_parser("status", help="show company and document coverage")
     return p
@@ -59,6 +69,17 @@ def main(argv: list[str] | None = None) -> int:
             result = verify_run(args.store, args.run)
             print(json.dumps(result, indent=2))
             return 0 if result["passed"] else 1
+        if args.command == "analyze":
+            result = analyze_ingestion_run(
+                ingestion_store=args.store,
+                output_store=args.output,
+                run_id=args.run,
+                symbol=args.symbol,
+                use_docling=not args.no_docling,
+                progress=print,
+            )
+            print(json.dumps(result, indent=2))
+            return 0 if result["ready"] == result["annual_reports_analyzed"] else 1
     finally:
         db.close()
     return 2

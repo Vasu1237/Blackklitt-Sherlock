@@ -14,6 +14,11 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+analysis = [
+    "annual-report-extractor @ git+https://github.com/anujquants/annual-report-extraction-tool.git@deef491bccd3e633f46fd88a54d2d2b6c9686e16",
+    "finvariant @ git+https://github.com/arikanatakan/finvariant.git@77dd4048ecab5567047acfea067cc79cc0e816d6",
+]
+docling = ["docling==2.70.0"]
 
 [project.scripts]
 blacklitt-data = "blacklitt_data.cli:main"

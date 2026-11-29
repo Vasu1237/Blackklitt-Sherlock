@@ -9,6 +9,7 @@ data/xbrl/
 data/catalog.sqlite3
 
 document_store/
+analysis_store/
 data/
 tmp/
 .venv/
