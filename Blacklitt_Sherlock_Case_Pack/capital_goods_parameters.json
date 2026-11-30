@@ -1,7 +1,7 @@
 {
   "registry_id": "blacklitt_capital_goods_parameters",
-  "registry_version": "1.0.0",
-  "description": "Sector-specific parameter definitions for Capital Goods.",
+  "registry_version": "2.0.0",
+  "description": "Sector-specific parameter definitions and five-part analytical framework for Capital Goods.",
   "parameters": [
     {
       "parameter_id": "cg_revenue_recognition_method",
@@ -85,7 +85,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (contract revenue and cost-to-complete). Ease of manipulation (assessment): low, a change is restated."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check the contract-level criteria for recognising revenue over time; otherwise assess the point-in-time trigger under Ind AS 115."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Distinguish EPC contracts from equipment sales, installation obligations and service arrangements; inspect rights to payment and customer acceptance."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare only with companies having comparable contract types and performance obligations; do not treat a peer method as automatically permissible."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Trace the method alongside cost-to-complete revisions, contract assets, margins, receivables and cash conversion across years."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Recalculate revenue under a defensible progress measure where evidence supports it; corroborate with contract terms, milestones, certifications and subsequent billing or collections."
+        }
+      ]
     },
     {
       "parameter_id": "cg_cost_to_complete_revision_share",
@@ -139,7 +176,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (cost-to-complete estimates). Ease of manipulation (assessment): high."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check whether estimate changes are recognised in the period required by Ind AS 115 and whether expected contract losses are recognised when required."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess project stage, scope changes, input-price inflation, delays, subcontractor exposure, design changes and claims affecting the estimate."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare revision frequency and magnitude with EPC peers undertaking similar project types and contract durations."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track estimate revisions against project margins, cost overruns, contract assets, claims, revenue and later-period reversals."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Sensitivity-test the effect of plausible cost overruns on revenue and margin; corroborate with project budgets, engineer certificates, procurement data and subsequent costs."
+        }
+      ]
     },
     {
       "parameter_id": "cg_contract_assets_to_revenue",
@@ -193,7 +267,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (unbilled revenue and contract assets). Ease of manipulation (assessment): high."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check whether balances meet the contract-asset definition and whether unconditional rights to consideration are instead presented as receivables under Ind AS 115."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess billing milestones, certification delays, customer acceptance clauses, project mix and normal billing cycles."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Benchmark against similar EPC contractors with comparable contract duration, customer mix and milestone structure."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track the ratio alongside revenue growth, receivable days, retention, contract liabilities, CFO and subsequent conversion to billed receivables."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess the balance relative to revenue and equity; corroborate with ageing, certifications, invoices raised after year-end and subsequent collections."
+        }
+      ]
     },
     {
       "parameter_id": "cg_claims_recognised_to_revenue",
@@ -247,7 +358,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (claims and variations recognised as revenue). Ease of manipulation (assessment): high."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Apply Ind AS 115 variable-consideration constraints and contract-modification requirements; verify that recognition is supported and not highly reversible."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Distinguish approved variations, enforceable claims, disputed claims, escalation clauses and claims dependent on future negotiation."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare claim-recognition practices only across contractors with similar contract forms and customer types."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track recognised claims against contract assets, receivables, cash collections, later approvals, reversals and reported project margins."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Quantify the earnings exposure if disputed claims were excluded or constrained; corroborate with customer approvals, legal correspondence, awards and post-year-end settlements."
+        }
+      ]
     },
     {
       "parameter_id": "cg_liquidated_damages_to_revenue",
@@ -301,7 +449,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (liquidated damages). Ease of manipulation (assessment): high."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Assess whether liquidated damages reduce transaction price under Ind AS 115 or require a separate provision under Ind AS 37, based on the facts."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Consider project delays, extension-of-time approvals, contractual caps, customer waivers and the stage of dispute resolution."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with peers only after adjusting for project complexity, contract mix, execution delays and contractual penalty terms."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track provisions and deductions against delayed projects, margins, claims, reversals, customer receivables and later settlements."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Test a reasonable penalty scenario and its effect on profit; corroborate with project schedules, customer notices, legal advice and subsequent deductions or waivers."
+        }
+      ]
     },
     {
       "parameter_id": "cg_mobilisation_advances_to_revenue",
@@ -355,7 +540,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (mobilisation advances)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check whether advances remain contract liabilities until performance obligations are satisfied; assess significant financing components under Ind AS 115 where relevant."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Consider contract norms, advance-payment clauses, project mobilisation requirements, customer bargaining power and refundability."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare only with EPC peers having similar advance structures, project types and contract payment schedules."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track advances against contract liabilities, cash receipts, revenue recognised, contract assets and subsequent performance or refunds."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess whether revenue appears to be recognised before performance; corroborate with bank receipts, contract terms, mobilisation evidence and later revenue release."
+        }
+      ]
     },
     {
       "parameter_id": "cg_retention_to_receivables",
@@ -409,7 +631,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (retention money and provisioning). Ease of manipulation (assessment): medium."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check whether retention is an unconditional receivable or a contract asset dependent on future performance or certification; apply Ind AS 115 and Ind AS 109 accordingly."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess retention clauses, release conditions, defect-liability periods, completion certificates and customer-specific practices."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare retention levels with similar EPC contracts and customer profiles rather than broad industrial peers."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track retention balances and ageing against contract completion, receivable days, ECL, disputes and subsequent releases."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Estimate delayed or impaired recovery exposure; corroborate with contract clauses, completion certificates, customer confirmations and post-year-end receipts."
+        }
+      ]
     },
     {
       "parameter_id": "cg_receivables_over_365_share",
@@ -464,7 +723,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (slow-moving receivables). Ease of manipulation (assessment): medium."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check the ageing basis, gross-versus-net presentation and ECL measurement under Ind AS 109; confirm the bucket is calculated consistently."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Identify whether old balances relate to retention, government customers, disputed claims, milestone certification or ordinary overdue invoices."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare ageing with peers that have similar customer concentration, government exposure and contract-cycle characteristics."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track migration between ageing buckets, write-offs, ECL coverage, debtor days, revenue growth and subsequent collections."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Quantify potential loss under reasonable recovery scenarios; corroborate with customer confirmations, dispute records, receipts and post-year-end credit notes."
+        }
+      ]
     },
     {
       "parameter_id": "cg_capitalisation_of_costs_policy",
@@ -549,7 +845,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (capitalisation of costs). Ease of manipulation (assessment): high."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check recognition criteria under the relevant standard—such as Ind AS 16, Ind AS 38, Ind AS 115 or Ind AS 23—based on the nature of each cost."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Distinguish directly attributable asset costs, contract fulfilment costs, research, development, start-up costs, general overheads and abnormal wastage."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare policy wording only with companies performing similar activities and using similar asset or contract structures."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track capitalised costs against additions, CWIP, intangible assets, EBITDA, depreciation, amortisation and operating cash flow."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Estimate the profit and asset effect of expensing costs that may not qualify; corroborate with project ledgers, timesheets, technical feasibility and asset-readiness evidence."
+        }
+      ]
     },
     {
       "parameter_id": "cg_bills_discounted_with_recourse_to_net_worth",
@@ -604,7 +937,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (contingent liabilities). Ease of manipulation (assessment): medium."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Assess derecognition under Ind AS 109 by examining transfer of contractual cash-flow rights, risks and rewards, control and continuing involvement."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Inspect recourse clauses, guarantees, buy-back obligations, default triggers and whether the company retains substantially all credit risk."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare exposure with peers using similar receivable-financing arrangements and customer-credit profiles."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track discounted bills against trade receivables, borrowings, contingent liabilities, interest expense and net debt over time."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Recalculate leverage including amounts that remain economically at risk; corroborate with bank confirmations, facility agreements and disclosure reconciliations."
+        }
+      ]
     },
     {
       "parameter_id": "cg_order_book_to_revenue",
@@ -660,7 +1030,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (outside data: order book)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check that order-book disclosures are not presented as recognised revenue or enforceable backlog; distinguish firm orders from framework agreements and options."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess cancellation rights, execution timelines, customer funding, project mix, order conversion and management's definition of order book."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare only with peers using similar definitions, project horizons, business mixes and disclosure bases."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track opening backlog, order inflows, cancellations, execution, revenue conversion and changes in contract assets or advances."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Test whether disclosed backlog is supported by signed orders and customer funding; corroborate with presentations, exchange filings, tender awards and later execution."
+        }
+      ]
     },
     {
       "parameter_id": "cg_equipment_warranty_provision_to_lagged_sales",
@@ -714,7 +1121,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Added (equipment makers). Ease of manipulation (assessment): high."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check whether the warranty obligation meets Ind AS 37 recognition and best-estimate measurement requirements."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess product mix, installed base, warranty duration, failure rates, service campaigns, geography and changes in product quality."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with equipment makers of similar product complexity, warranty terms and installed-base maturity."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track provision additions, utilisation, reversals, claims per unit, lagged sales, recalls and subsequent warranty costs."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Sensitivity-test claim frequency and average repair cost; corroborate with service data, claims history, product recalls and post-year-end settlements."
+        }
+      ]
     },
     {
       "parameter_id": "ppe_weighted_average_useful_life_years",
@@ -774,7 +1218,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (asset lives) and Added. Ease of manipulation (assessment): high."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check useful-life and residual-value review requirements under Ind AS 16 and applicable Companies Act Schedule II requirements."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess asset classes, intensity of use, technology, maintenance, shift patterns, condition and obsolescence risk."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare asset-class lives with similar manufacturers or contractors, not an undifferentiated sector average."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track useful-life changes alongside depreciation rates, gross block, asset age, disposals, impairment and capex."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Quantify depreciation and carrying-value sensitivity to plausible lives; corroborate with technical assessments, maintenance logs and asset registers."
+        }
+      ]
     },
     {
       "parameter_id": "depreciation_rate_on_average_gross_block",
@@ -829,7 +1310,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Added. Ease of manipulation (assessment): high."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check consistency with the depreciation method, useful lives, residual values and component accounting under Ind AS 16."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Adjust interpretation for asset mix, acquisitions, disposals, CWIP transfers, revaluations and assets nearing the end of useful life."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with peers using similar asset classes, capital intensity and depreciation methods."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track the rate with gross block, accumulated depreciation, capex, asset age, useful-life changes and impairment."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Quantify the effect of a lower rate on EBIT and asset values; corroborate with the fixed-asset register and depreciation schedule."
+        }
+      ]
     },
     {
       "parameter_id": "capex_to_depreciation",
@@ -884,7 +1402,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Added."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check classification of capital expenditure and depreciation consistently under the relevant PPE and intangible-asset standards."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Distinguish expansion capex, maintenance capex, replacement cycles, acquisitions, CWIP and capitalised development."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with peers at similar growth, capacity utilisation and asset maturity stages."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track the ratio against revenue growth, production capacity, asset age, depreciation rate, CWIP and future operating performance."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess whether low or high reinvestment is economically plausible; corroborate with project commissioning, capacity additions and cash-flow statements."
+        }
+      ]
     },
     {
       "parameter_id": "receivable_days",
@@ -939,7 +1494,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (receivables). Ease of manipulation (assessment): medium."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check consistent definitions of average receivables, revenue and GST treatment; separate trade receivables from contract assets and other balances."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess customer terms, milestone billing, seasonality, government exposure, retention and project mix."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with peers having similar customer and contract structures, using consistent average-balance calculations."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track days with ageing, contract assets, write-offs, ECL, revenue growth and CFO."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Estimate cash tied up by any deterioration; corroborate with ageing schedules, customer confirmations and subsequent receipts."
+        }
+      ]
     },
     {
       "parameter_id": "ecl_cover_ratio",
@@ -993,7 +1585,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (provisioning) and Added. Ease of manipulation (assessment): medium."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check ECL measurement under Ind AS 109, including simplified-approach eligibility, forward-looking information and the provision matrix where used."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess debtor mix, historical losses, ageing, disputes, customer credit quality, collateral and macroeconomic conditions."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare coverage only with peers having similar ageing, customer mix and credit-risk exposure."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track coverage alongside overdue buckets, write-offs, recoveries, bad-debt expense, receivable growth and subsequent defaults."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Sensitivity-test plausible loss rates by ageing bucket; corroborate with collections, defaults, customer confirmations and ECL model documentation."
+        }
+      ]
     },
     {
       "parameter_id": "other_income_to_pbt",
@@ -1048,7 +1677,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Added."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check recognition and presentation of material components under their applicable standards; distinguish recurring income from gains and grants."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Identify interest, dividends, asset-sale gains, foreign-exchange movements, grants, incentives and one-off recoveries."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare the mix of other income with peers while accounting for cash balances, investments and government incentives."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track components against PBT, operating profit, cash balances, investing activity and repeatability across years."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Recalculate earnings excluding material non-operating or non-recurring items; corroborate with note disclosures, bank income and grant approvals."
+        }
+      ]
     },
     {
       "parameter_id": "government_grant_presentation",
@@ -1137,7 +1803,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Added (which profit line moves)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check recognition conditions and presentation alternatives permitted by Ind AS 20; confirm reasonable assurance that conditions will be met and grants received."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess whether grants relate to assets, expenses, production, employment, export or incentive schemes, and identify attached conditions."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare presentation only after matching the type and conditions of the grant; different presentation alone is not evidence of error."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track grant income, deferred grant balances, asset-cost reductions, receivables, other income and related expenses over time."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Quantify the effect on revenue, EBITDA, PBT and asset carrying values; corroborate with sanction letters, eligibility evidence, receipts and compliance with conditions."
+        }
+      ]
     },
     {
       "parameter_id": "contingent_liabilities_to_net_worth",
@@ -1191,7 +1894,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (contingent liabilities)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check recognition versus disclosure under Ind AS 37 and presentation requirements; distinguish provisions, contingent liabilities and remote exposures."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Classify litigation, tax disputes, claims, guarantees, bank matters and contractual exposures by probability and potential amount."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare exposure types and ratios with peers while considering project and litigation profiles."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track changes in claims, provisions, settlements, net worth and cash outflows across years."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess plausible cash and equity impact rather than relying only on the headline ratio; corroborate with legal updates, court filings, tax orders and subsequent settlements."
+        }
+      ]
     },
     {
       "parameter_id": "guarantees_given_to_net_worth",
@@ -1245,7 +1985,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (guarantees)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check accounting, disclosure and financial-guarantee requirements under applicable Ind AS and Companies Act provisions."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess beneficiary, purpose, underlying borrower, maturity, collateral, invocation triggers and group-company exposure."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare guarantee exposure with peers of similar group structure and project-financing activity."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track guarantees against subsidiary debt, related-party balances, borrowings, contingent liabilities and changes in net worth."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Scenario-test invocation and likely loss; corroborate with guarantee deeds, lender confirmations, subsidiary financials and board approvals."
+        }
+      ]
     },
     {
       "parameter_id": "related_party_loans_to_net_worth",
@@ -1299,7 +2076,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (related party transactions, loans and guarantees)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 24 disclosure, Companies Act Sections 185 and 186 where applicable, approvals, terms and any required classification or impairment."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess recipient relationship, business rationale, repayment capacity, security, tenor, interest and whether funds are repeatedly rolled over."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare terms with arm's-length indicators and peers only as a screening reference, not as proof of fair value."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track balances, advances, repayments, interest receipts, recipient performance and related-party transactions over time."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Quantify exposure relative to net worth and potential impairment; corroborate with agreements, approvals, bank flows, recipient accounts and subsequent repayment."
+        }
+      ]
     },
     {
       "parameter_id": "related_party_loan_interest_rate",
@@ -1353,7 +2167,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (related party loans)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check applicable related-party, financial-instrument and disclosure requirements; confirm effective-interest treatment where relevant."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess currency, tenor, security, credit risk, subordination, repayment terms and whether the loan is interest-free or concessional."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with the company's borrowing cost and observable market rates for instruments with comparable risk and terms."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track interest income against average balances, accruals, cash receipts, overdue amounts and changes in borrower risk."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Estimate the effect of below-market terms or non-collection; corroborate with loan agreements, bank receipts, valuation support and borrower financials."
+        }
+      ]
     },
     {
       "parameter_id": "related_party_sales_share",
@@ -1407,7 +2258,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (related party transactions)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check related-party identification and transaction disclosure under Ind AS 24 and applicable Companies Act requirements."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess whether sales are ordinary-course, recurring, commercially substantive, priced consistently and settled on normal terms."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare related-party sales concentration with business-model and group-structure peers, not as a standalone compliance threshold."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track margins, receivable days, collections, returns, credit notes and year-end sales to related parties."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Test whether related-party transactions materially affect revenue or profit; corroborate with contracts, invoices, board approvals and counterparty records."
+        }
+      ]
     },
     {
       "parameter_id": "customer_director_overlap_flag",
@@ -1468,7 +2356,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case calibration (CAL-039, 041, 045 pattern). Ease of manipulation (assessment): low to medium, disclosed but easy to miss."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check related-party definitions under Ind AS 24 and the Companies Act; an overlapping directorship alone does not automatically establish a related party."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Verify legal-entity identity, director role, control or significant influence, effective dates and any common ownership."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Use peers only to understand disclosure practices; the determination must be entity- and relationship-specific."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track the relationship and transactions across years, including changes in directors, customer names and related-party registers."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Require corroboration from MCA company records, director declarations, annual-report related-party notes and transaction details before raising a finding."
+        }
+      ]
     },
     {
       "parameter_id": "top5_customer_concentration",
@@ -1523,7 +2448,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Added."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check consistency of customer concentration disclosures and any applicable segment or major-customer disclosure requirements."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess customer identity aggregation, group customers, contract type, dependence, diversification and customer-specific bargaining power."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with peers in the same subsector and customer channel, distinguishing public-sector and project-based concentration."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track top-one and top-five shares against revenue growth, receivable ageing, credit losses, contract assets and order-book changes."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Stress-test loss or delay of a major customer; corroborate with customer disclosures, contract renewals, subsequent orders and collections."
+        }
+      ]
     },
     {
       "parameter_id": "cumulative_cfo_to_pat",
@@ -1578,7 +2540,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (cash conversion versus reported profit)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check cash-flow classification and consistency under Ind AS 7; ensure cumulative periods and PAT basis are aligned."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess working-capital intensity, project advances, tax payments, interest classification and the timing of large contracts."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with business-model peers over the same number of years and normalise for exceptional working-capital movements."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Decompose the gap into receivables, contract assets, inventories, payables, provisions and other non-cash items."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess persistence and materiality of cash-conversion weakness; corroborate with bank balances, cash-flow notes, ageing and subsequent collections."
+        }
+      ]
     },
     {
       "parameter_id": "accrual_ratio",
@@ -1633,7 +2632,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Added (extra analysis)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check formula consistency, including PAT, CFO and average total assets; reconcile to reported statements and accounting period."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess business growth, working-capital cycles, acquisitions, provisions, capitalisation and non-cash gains affecting accruals."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with peers of similar business model and growth stage, using the same accrual definition."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track accruals with receivable growth, contract assets, inventory, capitalised costs, provisions and future cash conversion."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Identify the components driving accruals and estimate their effect on earnings quality; corroborate with note-level movements and subsequent cash flows."
+        }
+      ]
     },
     {
       "parameter_id": "policy_change_classification",
@@ -1730,7 +2766,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Added (five kinds of change)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Apply Ind AS 8 distinctions among accounting-policy changes, estimate changes and prior-period errors, including retrospective or prospective treatment as required."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Compare old and new wording, business facts, assumptions, methods and transaction substance to determine what actually changed."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Peer practice may provide context but cannot determine whether a change is a policy, estimate or error."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track the change through comparative figures, opening balances, profit, assets, liabilities and note disclosures."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Quantify any material restatement or prospective impact; corroborate with reconciliation tables, auditor commentary and management explanations."
+        }
+      ]
     },
     {
       "parameter_id": "restated_comparative_flag",
@@ -1786,7 +2859,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Added (restatement check)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 8 requirements for retrospective correction or policy changes and applicable presentation/disclosure requirements."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Distinguish restatement from reclassification, regrouping, discontinued operations and changes in estimate."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Peer comparisons are secondary; assess the company's own original filing against the subsequent comparative."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Reconcile each changed comparative and trace effects into opening balances, ratios, segment data and later periods."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess magnitude and direction of the change; corroborate with prior annual reports, exchange filings, restatement notes and auditor explanations."
+        }
+      ]
     },
     {
       "parameter_id": "auditor_opinion_type",
@@ -1875,7 +2985,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (auditor reports)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Classify the opinion using SA 700 and SA 705; distinguish unmodified, qualified, adverse and disclaimer opinions."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess the stated basis, pervasiveness, materiality and whether the issue arises from misstatement or inability to obtain evidence."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Peer comparison is contextual only; an unmodified opinion does not establish that every accounting estimate is conservative."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track opinion changes, recurring qualifications, unresolved matters and links to prior-year audit findings."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess the affected balances and disclosures; corroborate with the full auditor report, basis paragraph, management response and subsequent filings."
+        }
+      ]
     },
     {
       "parameter_id": "key_audit_matter_areas",
@@ -1933,7 +3080,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (auditor reports)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check SA 701 requirements and distinguish key audit matters from modified opinions, emphasis-of-matter paragraphs and separate findings."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess why the matter required significant auditor attention, the related estimate uncertainty and the procedures described."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare KAM topics with peers only as context; KAM presence or absence is not itself a measure of wrongdoing."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track recurring or newly introduced KAMs and link them to relevant balances, estimates, restatements and control changes."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess whether the KAM indicates a material estimation area requiring investor attention; corroborate with the auditor's description and related notes."
+        }
+      ]
     },
     {
       "parameter_id": "emphasis_of_matter_present",
@@ -1991,7 +3175,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (auditor reports)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check SA 706 requirements and distinguish an emphasis-of-matter paragraph from a qualification or other-matter paragraph."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess the underlying event, uncertainty or disclosure highlighted and whether it is adequately explained in the financial statements."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Peer patterns are secondary; the paragraph must be interpreted from its specific subject and circumstances."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track whether the matter recurs, resolves, escalates or affects subsequent financial statements."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess investor significance without treating the paragraph as a modified opinion; corroborate with the cited note, auditor report and later disclosures."
+        }
+      ]
     },
     {
       "parameter_id": "caro_adverse_remark_present",
@@ -2051,7 +3272,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (auditor reports)."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check the relevant CARO 2020 clause and exact reporting requirement; distinguish adverse remarks, qualifications, exceptions and not-applicable clauses."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess the underlying matter, period, amount, management response and whether it was remediated."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare only like-for-like CARO clauses and company circumstances; absence of remarks is not proof of clean accounting."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track recurring remarks, defaults, statutory dues, loans, fraud reporting, title deeds and other affected areas over time."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess financial and governance materiality; corroborate with the full CARO annexure, statutory records and subsequent remediation disclosures."
+        }
+      ]
     },
     {
       "parameter_id": "auditor_change_flag",
@@ -2112,7 +3370,44 @@
         "effective_from": "2026-11-29",
         "owner": "team",
         "notes": "Origin: Case (auditor reports) and Added."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Companies Act provisions, auditor-appointment and resignation requirements, and applicable disclosure requirements."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Distinguish routine rotation or term completion from resignation, disagreement, qualification concerns or other unusual circumstances."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Peer comparisons should account for tenure and firm rotation rules; a change alone is not an adverse signal."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track timing against reporting delays, restatements, qualifications, KAM changes and management disputes."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess whether reasons raise a substantive concern; corroborate with resignation letters, ADT-3 disclosures where available, AGM notices and exchange announcements."
+        }
+      ]
     },
     {
       "parameter_id": "estimated_contract_cost_to_complete",
@@ -2175,7 +3470,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 1. Judgement sensitivity: Very high. Calibration availability: Partial. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 115 requirements for measuring progress, updating estimates and recognising expected contract losses where applicable."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess project-level budgets, remaining scope, escalation, subcontractor estimates, contingencies, claims and execution risks."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare estimation practices with contractors undertaking similar work and contract-risk profiles."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track estimated total cost and remaining cost against actual spend, margin revisions, contract assets, claims and later cost overruns."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Sensitivity-test reasonable cost-to-complete changes and their profit effect; corroborate with project-control reports, purchase orders, engineer estimates and subsequent invoices."
+        }
+      ]
     },
     {
       "parameter_id": "claims_and_variations_recognised",
@@ -2238,7 +3570,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 2. Judgement sensitivity: Very high. Calibration availability: Policy only / limited. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 115 requirements for variable consideration, enforceable rights and contract modifications."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Distinguish approved variations from disputed claims, escalation claims, customer-caused delays and unapproved scope changes."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with peers only after matching contract terms and customer approval practices."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track recognised amounts against contract assets, customer approvals, collections, reversals and project margin changes."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Quantify amounts dependent on uncertain approval; corroborate with signed variation orders, correspondence, legal advice and subsequent settlement."
+        }
+      ]
     },
     {
       "parameter_id": "contract_assets_unbilled_revenue",
@@ -2300,7 +3669,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 3. Judgement sensitivity: Very high. Calibration availability: Missing. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check whether each balance is a contract asset, receivable or another asset under Ind AS 115; validate recognition and impairment treatment."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess billing milestones, certification, right-to-payment conditions, project stage and customer acceptance."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with comparable EPC and project businesses using the same balance definitions."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track opening-to-closing movements, contract asset transfers to receivables, revenue, CFO, ageing and subsequent collections."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess recoverability and timing; corroborate with certifications, invoices issued after year-end, customer confirmations and cash receipts."
+        }
+      ]
     },
     {
       "parameter_id": "ecl_rates_overdue_receivables",
@@ -2364,7 +3770,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 4. Judgement sensitivity: Very high. Calibration availability: Available. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check the Ind AS 109 ECL approach, ageing basis, forward-looking overlays and consistency of provision methodology."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess customer credit quality, disputed balances, government exposure, collateral, historical loss experience and macroeconomic factors."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare bucket-specific loss rates with peers having similar receivable ageing and customer risk."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track overdue balances, allowance rates, write-offs, recoveries, defaults, receivable days and post-year-end collections."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Recalculate allowance under plausible bucket-level loss assumptions; corroborate with ageing, customer confirmations, credit reports and subsequent defaults."
+        }
+      ]
     },
     {
       "parameter_id": "capitalised_costs",
@@ -2426,7 +3869,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 5. Judgement sensitivity: Very high. Calibration availability: Policy and partial balance-sheet proxies. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check whether costs meet the recognition criteria under the applicable standard, such as Ind AS 16, Ind AS 38 or Ind AS 115."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Distinguish directly attributable costs from research, training, abnormal waste, general administration, start-up and maintenance costs."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare capitalisation practices only with businesses performing similar activities and holding similar asset types."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track capitalised amounts against EBITDA, EBIT, assets, CWIP, amortisation, depreciation and operating cash flow."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Estimate the effect of expensing questionable amounts; corroborate with invoices, employee time records, technical approvals and project documentation."
+        }
+      ]
     },
     {
       "parameter_id": "onerous_contract_provisions",
@@ -2486,7 +3966,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 6. Judgement sensitivity: Very high. Calibration availability: Partial. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 37 recognition and measurement of onerous contracts, including unavoidable costs and recoverable economic benefits."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess remaining performance obligations, exit costs, penalties, expected revenue, cost inflation and opportunities to mitigate losses."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare provision incidence with peers only after considering contract mix, project stage and risk exposure."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track provision roll-forwards, utilisation, reversals, project margins, claims and actual losses on completion."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Sensitivity-test expected contract losses; corroborate with approved forecasts, project budgets, legal terms and subsequent completion results."
+        }
+      ]
     },
     {
       "parameter_id": "retention_money_ageing",
@@ -2547,7 +4064,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 7. Judgement sensitivity: High. Calibration availability: Missing. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check correct classification between contract assets and receivables and apply Ind AS 109 impairment requirements to financial assets."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess contractual release milestones, defect-liability periods, completion certificates, disputes and customer-specific delays."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare ageing with EPC peers having similar retention clauses and customer composition."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track ageing buckets, retention share, overdue trends, ECL, revenue, contract completion and subsequent release."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Estimate recoverability and delay exposure; corroborate with contract terms, certificates, customer confirmations and later receipts."
+        }
+      ]
     },
     {
       "parameter_id": "liquidated_damages_claims_provisions",
@@ -2608,7 +4162,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 8. Judgement sensitivity: High. Calibration availability: Partial. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check whether the amount is a variable consideration adjustment under Ind AS 115 or a provision/contingency under Ind AS 37."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess delay status, contractual penalty formula, caps, extension approvals, dispute probability and customer claims."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with similar projects after adjusting for contract size, penalty clauses and execution record."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track provision movement, actual deductions, reversals, delays, claims, margins and subsequent settlements."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Quantify plausible exposure; corroborate with project schedules, correspondence, legal assessment, customer debit notes and post-year-end outcomes."
+        }
+      ]
     },
     {
       "parameter_id": "inventory_nrv_obsolescence",
@@ -2671,7 +4262,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 9. Judgement sensitivity: High. Calibration availability: Total inventory only. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check lower-of-cost-and-net-realisable-value requirements under Ind AS 2 and the treatment of write-down reversals."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess ageing, slow-moving stock, project-specific inventory, technical obsolescence, selling prices, completion costs and disposal costs."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare write-downs and inventory ageing with peers having similar product cycles and project inventory."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track inventory days, ageing, write-downs, gross margin, subsequent sales, scrap and reversals."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Sensitivity-test NRV assumptions; corroborate with post-year-end sales, selling prices, inventory counts and obsolescence reports."
+        }
+      ]
     },
     {
       "parameter_id": "fixed_overhead_absorption",
@@ -2733,7 +4361,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 10. Judgement sensitivity: High. Calibration availability: Partial. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 2 requirements for allocating fixed production overheads based on normal capacity and expensing unallocated overhead from abnormal low production."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess plant utilisation, production volumes, idle capacity, shutdowns, abnormal waste and product costing methods."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare overhead absorption with peers having similar manufacturing processes and capacity utilisation."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track fixed overheads capitalised in inventory against production, inventory build-up, gross margin and subsequent sales."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Quantify the effect of alternative normal-capacity assumptions; corroborate with production logs, cost sheets, capacity data and inventory valuation workings."
+        }
+      ]
     },
     {
       "parameter_id": "useful_lives_residual_values",
@@ -2795,7 +4460,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 12. Judgement sensitivity: High. Calibration availability: Policy and PPE available. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 16 review requirements and relevant Companies Act Schedule II requirements for useful lives and residual values."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess asset class, technical condition, operating intensity, maintenance, technology changes and residual disposal values."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare asset-specific assumptions with peers using similar assets and operating environments."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track changes against depreciation, asset age, gross block, disposals, impairment and return metrics."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Sensitivity-test depreciation and carrying values; corroborate with engineering reports, asset registers, maintenance history and disposal evidence."
+        }
+      ]
     },
     {
       "parameter_id": "cwip_commissioning_impairment",
@@ -2857,7 +4559,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 13. Judgement sensitivity: High. Calibration availability: Partial. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 16 commencement of depreciation when an asset is available for use and Ind AS 36 impairment indicators and testing."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess project readiness, trial runs, regulatory approvals, commercial production, abandoned projects and delays."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare CWIP duration and commissioning patterns with peers while considering project complexity and construction cycle."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track ageing of CWIP, additions, transfers to PPE, capitalised borrowing costs, impairments and operating capacity after commissioning."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess delayed-depreciation or impairment sensitivity; corroborate with commissioning certificates, production logs, board approvals and site evidence."
+        }
+      ]
     },
     {
       "parameter_id": "borrowing_costs_capitalised",
@@ -2919,7 +4658,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 14. Judgement sensitivity: Medium-high. Calibration availability: Partial. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 23 qualifying-asset criteria and the commencement, suspension and cessation of capitalisation."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess whether expenditure and borrowing costs are directly attributable to assets requiring a substantial period to become ready for use or sale."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare capitalisation rates and scopes with peers undertaking similar qualifying projects; do not infer permissibility from peer practice."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track capitalised interest against CWIP, inventory, project timelines, borrowings, finance costs and commissioning dates."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Quantify potential over-capitalisation and PBT/asset effects; corroborate with loan schedules, project expenditure, construction activity and ready-for-use evidence."
+        }
+      ]
     },
     {
       "parameter_id": "revenue_cutoff_customer_acceptance",
@@ -2982,7 +4758,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 15. Judgement sensitivity: High. Calibration availability: Policy and statements. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 115 control-transfer and performance-obligation criteria, including substantive customer acceptance clauses."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess dispatch terms, installation obligations, testing, commissioning, acceptance certificates, return rights and year-end shipment patterns."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare recognition triggers with peers selling similar equipment or executing similar contracts."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track year-end sales, returns, credit notes, contract assets, receivables and subsequent reversals or acceptance."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Test transactions immediately before and after year-end; corroborate with dispatch records, proof of delivery, acceptance certificates and subsequent invoices."
+        }
+      ]
     },
     {
       "parameter_id": "customer_advances_contract_liabilities",
@@ -3044,7 +4857,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 16. Judgement sensitivity: Medium-high. Calibration availability: Partial. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check whether consideration received before performance is presented as a contract liability under Ind AS 115 and released when obligations are satisfied."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess advance terms, refundability, milestone schedules, financing components and customer concentration."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare with peers having similar contract structures and mobilisation requirements."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track opening-to-closing contract liabilities, cash receipts, revenue release, contract assets and working-capital movements."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess whether advances support cash conversion or conceal premature revenue; corroborate with bank receipts, contracts and subsequent performance."
+        }
+      ]
     },
     {
       "parameter_id": "bills_discounted_with_recourse",
@@ -3106,7 +4956,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 17. Judgement sensitivity: Medium. Calibration availability: Available. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check derecognition and continuing-involvement requirements under Ind AS 109 and related transfer disclosures under Ind AS 107."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess recourse clauses, first-loss support, guarantees, credit-risk retention, buy-back obligations and lender rights."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare use of receivables financing with peers having similar customer credit profiles and financing arrangements."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track discounted balances against receivables, borrowings, contingent liabilities, finance costs and cash collections."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Reassess net debt and liquidity assuming recourse exposure remains; corroborate with bank agreements, confirmations and subsequent defaults or repayments."
+        }
+      ]
     },
     {
       "parameter_id": "related_party_loans_transactions",
@@ -3167,7 +5054,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 18. Judgement sensitivity: Medium. Calibration availability: Available. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 24, applicable Companies Act requirements and relevant financial-instrument recognition, measurement and impairment rules."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess counterparty identity, relationship, commercial purpose, approval, terms, security, repayment and settlement through cash or non-cash means."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare transaction terms with arm's-length evidence and similar transactions; peer averages are not a substitute for transaction-specific evidence."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track loans, advances, sales, purchases, guarantees, interest, balances and cash settlements across years and counterparties."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Quantify exposure and potential value transfer; corroborate with agreements, board/ shareholder approvals, bank flows, counterparty filings and confirmations."
+        }
+      ]
     },
     {
       "parameter_id": "government_grants_other_income",
@@ -3229,7 +5153,44 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 19. Judgement sensitivity: Medium. Calibration availability: Available. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 20 recognition conditions and presentation, and the applicable standard for any non-grant component of other income."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Decompose grants, subsidies, incentives, interest, asset-sale gains, forex gains and miscellaneous receipts by purpose and conditions."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare only comparable grant programmes and income mixes; different scheme terms may justify different timing or presentation."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Track grants receivable, deferred income, asset-cost offsets, other income, PBT and operating cash flows across years."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Assess earnings dependence and collectability; corroborate with sanction letters, eligibility criteria, utilisation conditions, receipts and subsequent approvals."
+        }
+      ]
     },
     {
       "parameter_id": "deferred_tax_effective_tax_rate",
@@ -3291,7 +5252,89 @@
         "effective_from": "FY2024-25",
         "owner": "Blacklitt research",
         "notes": "Rank 20. Judgement sensitivity: Medium. Calibration availability: Missing / partial. AI or human confirmation required."
-      }
+      },
+      "analysis_framework": [
+        {
+          "approach_id": "regulatory_eligibility",
+          "approach_name": "Regulatory eligibility",
+          "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+          "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified.",
+          "parameter_specific_test": "Check Ind AS 12 recognition, measurement and disclosure of current/deferred tax, temporary differences and recoverability of deferred tax assets."
+        },
+        {
+          "approach_id": "business_context_fit",
+          "approach_name": "Business-context fit",
+          "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+          "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio.",
+          "parameter_specific_test": "Assess tax regime, incentives, losses, disallowances, exemptions, overseas operations, one-off items and changes in enacted tax rates."
+        },
+        {
+          "approach_id": "conditional_peer_comparison",
+          "approach_name": "Conditional peer comparison",
+          "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+          "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer.",
+          "parameter_specific_test": "Compare effective tax rates with peers only after accounting for tax regimes, geographic mix and incentive eligibility."
+        },
+        {
+          "approach_id": "historical_financial_footprint",
+          "approach_name": "Historical and financial-footprint analysis",
+          "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+          "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events.",
+          "parameter_specific_test": "Reconcile tax expense to PBT and track deferred tax assets/liabilities, reversals, losses, cash taxes and effective-rate movements."
+        },
+        {
+          "approach_id": "materiality_corroboration",
+          "approach_name": "Materiality and corroboration",
+          "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+          "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations.",
+          "parameter_specific_test": "Sensitivity-test material deferred tax assumptions and tax-rate differences; corroborate with tax reconciliations, return positions, assessments and subsequent utilisation."
+        }
+      ]
     }
-  ]
+  ],
+  "analysis_framework_schema": {
+    "framework_name": "Five-part parameter investigation framework",
+    "framework_version": "1.0.0",
+    "purpose": "Guide the investigation of each parameter after extraction. The approaches are complementary analytical tests, not mutually exclusive accounting methods or allowed values.",
+    "execution_guidance": [
+      "Run regulatory eligibility and business-context checks before interpreting peer deviations.",
+      "Use a conditional peer group appropriate to the parameter and company subsector; disclose sample size and limitations.",
+      "Use historical and financial-footprint checks to corroborate, not to replace, source-level accounting analysis.",
+      "Quantify impacts only when inputs and assumptions are evidenced; otherwise label the impact not quantifiable.",
+      "A parameter can be not applicable or not disclosed. Missing information must not be treated as zero.",
+      "The five approaches do not imply that every parameter has five alternative accounting policies. For ratios and flags, they are five complementary ways to investigate the measure."
+    ],
+    "approaches": [
+      {
+        "approach_id": "regulatory_eligibility",
+        "approach_name": "Regulatory eligibility",
+        "purpose": "Determine which accounting, company-law, listing or auditing requirements apply to this variable for the reporting period.",
+        "interpretation_guardrail": "Separate mandatory requirements from permitted accounting choices and estimates. A departure is not established until the applicable facts and rule are verified."
+      },
+      {
+        "approach_id": "business_context_fit",
+        "approach_name": "Business-context fit",
+        "purpose": "Determine whether the company's actual contracts, operations, assets, customers and risk profile justify its treatment or reported level.",
+        "interpretation_guardrail": "Do not label a difference as aggressive merely because another business uses a different method or reports a different ratio."
+      },
+      {
+        "approach_id": "conditional_peer_comparison",
+        "approach_name": "Conditional peer comparison",
+        "purpose": "Compare the variable with a peer group matched on subsector, business model and relevant operating characteristics.",
+        "interpretation_guardrail": "Use peers as a screening reference, disclose the peer sample and dispersion, and never treat the peer median as the correct accounting answer."
+      },
+      {
+        "approach_id": "historical_financial_footprint",
+        "approach_name": "Historical and financial-footprint analysis",
+        "purpose": "Test changes over time and trace the variable into related balance-sheet, profit-and-loss and cash-flow outcomes.",
+        "interpretation_guardrail": "A trend or ratio is a lead for investigation, not proof of manipulation; reconcile definitions, units, periods and one-off events."
+      },
+      {
+        "approach_id": "materiality_corroboration",
+        "approach_name": "Materiality and corroboration",
+        "purpose": "Assess the potential financial effect, seek the strongest legitimate explanation and corroborate the conclusion with independent evidence.",
+        "interpretation_guardrail": "Do not export an adverse finding without verified source evidence, a defensible calculation and consideration of plausible benign explanations."
+      }
+    ]
+  }
 }
