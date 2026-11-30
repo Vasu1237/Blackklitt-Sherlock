@@ -1,0 +1,1251 @@
+{
+  "registry_id": "blacklitt_judgement_parameters",
+  "registry_version": "1.0.0",
+  "description": "Twenty judgement-sensitive accounting variables ranked by impact. Status is draft until reviewed.",
+  "parameters": [
+    {
+      "parameter_id": "estimated_contract_cost_to_complete",
+      "name": "Estimated total contract cost and cost to complete",
+      "description": "Estimated total contract cost and the cost still to be incurred, which drive revenue and margin on long-term contracts.",
+      "applicability": {
+        "sectors": [
+          "Capital Goods"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "cost to complete",
+          "estimated total contract cost",
+          "cost-to-cost",
+          "estimate of total cost",
+          "revision in estimate",
+          "contract cost"
+        ],
+        "extraction_question": "How does the company estimate total contract cost and cost to complete, and did those estimates change in the year, with what effect on revenue?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 1. Judgement sensitivity: Very high. Calibration availability: Partial. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "claims_and_variations_recognised",
+      "name": "Claims and variations recognised as revenue",
+      "description": "Claims and variations treated as contract revenue before the customer has agreed them.",
+      "applicability": {
+        "sectors": [
+          "Capital Goods"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "claims",
+          "variation orders",
+          "variations",
+          "unapproved variations",
+          "claims recognised",
+          "claims included in revenue"
+        ],
+        "extraction_question": "Does the company recognise claims or contract variations as revenue, and how much of revenue do they represent?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "higher_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 2. Judgement sensitivity: Very high. Calibration availability: Policy only / limited. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "contract_assets_unbilled_revenue",
+      "name": "Contract assets and unbilled revenue",
+      "description": "Revenue recognised ahead of billing, which affects revenue quality, assets and operating cash flow.",
+      "applicability": {
+        "sectors": [
+          "Capital Goods"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "currency",
+        "unit": "reported_currency",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "contract assets",
+          "unbilled revenue",
+          "unbilled",
+          "contract asset"
+        ],
+        "extraction_question": "How much unbilled revenue or contract assets does the company hold at year end, and how have they changed?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "higher_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 3. Judgement sensitivity: Very high. Calibration availability: Missing. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "ecl_rates_overdue_receivables",
+      "name": "Expected credit loss rates and overdue receivables",
+      "description": "Provision rate on receivables and the overdue share, which drive profit before tax and working capital.",
+      "applicability": {
+        "sectors": [
+          "*"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "percentage",
+        "unit": "percent",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "expected credit loss",
+          "ECL",
+          "impairment of trade receivables",
+          "overdue",
+          "ageing",
+          "provision for doubtful"
+        ],
+        "extraction_question": "What expected credit loss rate applies to receivables, and what share of receivables is overdue?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "lower_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 4. Judgement sensitivity: Very high. Calibration availability: Available. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "capitalised_costs",
+      "name": "Capitalised costs",
+      "description": "Costs moved from the income statement to the balance sheet, which lifts EBITDA and PBT in the short run.",
+      "applicability": {
+        "sectors": [
+          "*"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "capitalised",
+          "capitalisation",
+          "development cost",
+          "capitalised during the year",
+          "intangible assets under development"
+        ],
+        "extraction_question": "Which costs does the company capitalise, under what criteria, and how much was capitalised in the year?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "higher_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 5. Judgement sensitivity: Very high. Calibration availability: Policy and partial balance-sheet proxies. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "onerous_contract_provisions",
+      "name": "Onerous contract provisions",
+      "description": "Provision for contracts where unavoidable costs exceed expected benefits.",
+      "applicability": {
+        "sectors": [
+          "Capital Goods"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "onerous contract",
+          "onerous",
+          "provision for onerous"
+        ],
+        "extraction_question": "Has the company recognised an onerous contract provision, on what basis, and how much?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 6. Judgement sensitivity: Very high. Calibration availability: Partial. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "retention_money_ageing",
+      "name": "Retention money and its ageing",
+      "description": "Amounts withheld by customers until contract completion, and how long they remain outstanding.",
+      "applicability": {
+        "sectors": [
+          "Capital Goods"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "retention money",
+          "retention",
+          "retentions receivable",
+          "retention ageing"
+        ],
+        "extraction_question": "How much retention money is held by customers, and how is it aged?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 7. Judgement sensitivity: High. Calibration availability: Missing. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "liquidated_damages_claims_provisions",
+      "name": "Liquidated damages and claims provisions",
+      "description": "Provisions for penalties or claims from delayed or defective contract delivery.",
+      "applicability": {
+        "sectors": [
+          "Capital Goods"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "liquidated damages",
+          "penalty",
+          "claims provision",
+          "delay in completion"
+        ],
+        "extraction_question": "Has the company provided for liquidated damages or customer claims, and how were the amounts estimated?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "higher_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 8. Judgement sensitivity: High. Calibration availability: Partial. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "inventory_nrv_obsolescence",
+      "name": "Inventory net realisable value and obsolescence",
+      "description": "Write-downs of inventory, which affect gross profit and asset values.",
+      "applicability": {
+        "sectors": [
+          "*"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "net realisable value",
+          "NRV",
+          "obsolete",
+          "slow-moving",
+          "inventory write-down",
+          "provision for inventory"
+        ],
+        "extraction_question": "How does the company value inventory at net realisable value and provide for obsolete or slow-moving stock?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 9. Judgement sensitivity: High. Calibration availability: Total inventory only. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "fixed_overhead_absorption",
+      "name": "Fixed overhead absorption",
+      "description": "Fixed factory costs added to inventory, which shifts cost between inventory and gross profit.",
+      "applicability": {
+        "sectors": [
+          "Auto",
+          "Capital Goods"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "overhead",
+          "absorbed",
+          "fixed production overheads",
+          "normal capacity",
+          "abnormal"
+        ],
+        "extraction_question": "How are fixed production overheads absorbed into inventory, and what happens to unabsorbed overhead?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 10. Judgement sensitivity: High. Calibration availability: Partial. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "warranty_accrual_rate",
+      "name": "Warranty accrual rate",
+      "description": "Warranty provision as a share of sales, which drives PBT and liabilities.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "percentage",
+        "unit": "percent",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "warranty",
+          "warranty provision",
+          "product recall",
+          "warranty claims"
+        ],
+        "extraction_question": "What rate or basis does the company use to accrue warranty costs, and what is the accrual as a share of sales?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "lower_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 11. Judgement sensitivity: High for equipment makers. Calibration availability: Limited. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "useful_lives_residual_values",
+      "name": "Useful lives and residual values",
+      "description": "Assumptions that set depreciation, which affects EBIT, PBT, asset values and ROCE.",
+      "applicability": {
+        "sectors": [
+          "*"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "useful life",
+          "useful lives",
+          "residual value",
+          "depreciation rate",
+          "estimated useful life"
+        ],
+        "extraction_question": "What useful lives and residual values does the company apply to each asset class, and did any change in the year?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 12. Judgement sensitivity: High. Calibration availability: Policy and PPE available. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "cwip_commissioning_impairment",
+      "name": "Capital work in progress: commissioning and impairment",
+      "description": "Assets under construction that are not yet depreciated, and when they start to be depreciated.",
+      "applicability": {
+        "sectors": [
+          "*"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "capital work in progress",
+          "CWIP",
+          "under construction",
+          "commissioning",
+          "impairment of capital work"
+        ],
+        "extraction_question": "When does the company move assets from capital work in progress into use, and has it tested them for impairment?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 13. Judgement sensitivity: High. Calibration availability: Partial. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "borrowing_costs_capitalised",
+      "name": "Borrowing costs capitalised",
+      "description": "Interest added to asset cost instead of being expensed, which lifts PBT and assets.",
+      "applicability": {
+        "sectors": [
+          "Realty",
+          "Capital Goods"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "currency",
+        "unit": "reported_currency",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "borrowing costs",
+          "interest capitalised",
+          "qualifying asset",
+          "capitalised borrowing"
+        ],
+        "extraction_question": "How much interest is capitalised into assets or inventory, and which projects does it relate to?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "higher_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 14. Judgement sensitivity: Medium-high. Calibration availability: Partial. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "revenue_cutoff_customer_acceptance",
+      "name": "Revenue cut-off and customer acceptance",
+      "description": "Timing of revenue around customer acceptance, which affects revenue and receivables.",
+      "applicability": {
+        "sectors": [
+          "Realty",
+          "Capital Goods"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "customer acceptance",
+          "acceptance",
+          "handover",
+          "control transfers",
+          "cut-off",
+          "point in time"
+        ],
+        "extraction_question": "When is revenue recognised relative to customer acceptance or handover, and were any sales recognised close to year end?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 15. Judgement sensitivity: High. Calibration availability: Policy and statements. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "customer_advances_contract_liabilities",
+      "name": "Customer advances and contract liabilities",
+      "description": "Cash received before revenue is earned, which affects revenue quality and working capital.",
+      "applicability": {
+        "sectors": [
+          "*"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "currency",
+        "unit": "reported_currency",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "contract liabilities",
+          "advances from customers",
+          "customer advances",
+          "unearned revenue"
+        ],
+        "extraction_question": "How much has the company received in advances from customers, and how is it released to revenue?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 16. Judgement sensitivity: Medium-high. Calibration availability: Partial. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "bills_discounted_with_recourse",
+      "name": "Bills discounted with recourse",
+      "description": "Receivables sold to lenders while the company remains liable if they are not paid, which affects net debt.",
+      "applicability": {
+        "sectors": [
+          "*"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "currency",
+        "unit": "reported_currency",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "bills discounted",
+          "discounted with recourse",
+          "recourse",
+          "bill discounting"
+        ],
+        "extraction_question": "How much of the company's receivables has it discounted with recourse, and how is that shown in the accounts?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "higher_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 17. Judgement sensitivity: Medium. Calibration availability: Available. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "related_party_loans_transactions",
+      "name": "Related-party loans and transactions",
+      "description": "Dealings with connected parties, which can move profit, cash and risk.",
+      "applicability": {
+        "sectors": [
+          "*"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "governance",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "related party",
+          "loans to related parties",
+          "related party transactions",
+          "loans and advances to related"
+        ],
+        "extraction_question": "What loans and transactions does the company have with related parties, and on what terms?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "higher_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 18. Judgement sensitivity: Medium. Calibration availability: Available. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "government_grants_other_income",
+      "name": "Government grants and other income",
+      "description": "Incentives and other income, which can lift EBITDA and PBT without operating sales.",
+      "applicability": {
+        "sectors": [
+          "*"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "government grant",
+          "PLI",
+          "production linked incentive",
+          "other income",
+          "incentive"
+        ],
+        "extraction_question": "How does the company recognise government grants and incentives, and how much of other income do they make up?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 19. Judgement sensitivity: Medium. Calibration availability: Available. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "deferred_tax_effective_tax_rate",
+      "name": "Deferred tax and effective tax rate",
+      "description": "Tax charge relative to profit before tax, which determines profit after tax.",
+      "applicability": {
+        "sectors": [
+          "*"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "percentage",
+        "unit": "percent",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "deferred tax",
+          "effective tax rate",
+          "tax rate",
+          "tax expense"
+        ],
+        "extraction_question": "What effective tax rate does the company report, and what deferred tax items drive the difference from the statutory rate?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 20. Judgement sensitivity: Medium. Calibration availability: Missing / partial. AI or human confirmation required."
+      }
+    }
+  ]
+}
