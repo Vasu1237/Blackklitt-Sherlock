@@ -11,6 +11,7 @@ data/catalog.sqlite3
 document_store/
 analysis_store/
 parameter_store/
+source_staging/
 data/
 tmp/
 .venv/

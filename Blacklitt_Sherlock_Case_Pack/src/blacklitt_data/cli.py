@@ -8,6 +8,7 @@ from .catalog import connect, load_companies, status_summary
 from .collector import DEFAULT_STORE, collect_documents, verify_run
 from .analysis import analyze_ingestion_run
 from .parameters import build_parameter_layer
+from .staging import DEFAULT_STAGING_STORE, STAGED_SOURCES, stage_source, verify_staged_run
 
 
 ROOT = Path.cwd()
@@ -66,6 +67,25 @@ def parser() -> argparse.ArgumentParser:
         "--sector", help="only build cards for companies in this sector",
     )
 
+    stage = sub.add_parser(
+        "stage-source", help="download an isolated source without exposing it downstream"
+    )
+    stage.add_argument("--source", choices=STAGED_SOURCES, required=True)
+    stage.add_argument("--companies-file", type=Path, required=True)
+    stage.add_argument("--years", type=int, default=5)
+    stage.add_argument(
+        "--bse-timeout", type=int, default=180,
+        help="maximum seconds allowed for each company's BSE history",
+    )
+    stage.add_argument("--output", type=Path, default=DEFAULT_STAGING_STORE)
+    stage.add_argument("--universe", type=Path, default=Path("company_universe.csv"))
+
+    verify_staged = sub.add_parser(
+        "verify-staged", help="verify isolated staged files and their hashes"
+    )
+    verify_staged.add_argument("--run", default="latest")
+    verify_staged.add_argument("--store", type=Path, default=DEFAULT_STAGING_STORE)
+
     sub.add_parser("status", help="show company and document coverage")
     return p
 
@@ -119,6 +139,20 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(json.dumps(result, indent=2))
             return 0
+        if args.command == "stage-source":
+            if db.execute("SELECT COUNT(*) FROM companies").fetchone()[0] == 0:
+                load_companies(db, args.universe)
+            result = stage_source(
+                db, args.companies_file, source_type=args.source,
+                store=args.output, years=args.years,
+                bse_timeout_seconds=args.bse_timeout, progress=print,
+            )
+            print(json.dumps(result, indent=2))
+            return 0 if result["download_errors"] == 0 else 1
+        if args.command == "verify-staged":
+            result = verify_staged_run(args.store, args.run)
+            print(json.dumps(result, indent=2))
+            return 0 if result["passed"] else 1
     finally:
         db.close()
     return 2
