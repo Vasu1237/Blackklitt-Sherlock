@@ -108,7 +108,9 @@ def build_parameter_layer(
         "ai_review": {"enabled": ai_review, "confidence_threshold": ai_confidence_threshold,
                       "calls": len(ai_interactions),
                       "received": sum(item["status"] == "received" for item in ai_interactions),
-                      "errors": sum(item["status"] == "error" for item in ai_interactions)},
+                      "errors": sum(item["status"] == "error" for item in ai_interactions),
+                      "deferred": sum(item["status"] == "deferred" for item in ai_interactions),
+                      "cards_submitted": sum(item.get("card_count", 1) for item in ai_interactions)},
         "counts": {
             "parameter_definitions": len(definitions), "evidence_chunks": len(evidence),
             "applicable_parameter_definitions": len({card["parameter"]["id"] for card in observations}),
