@@ -85,7 +85,7 @@ def write_database(
 
 def _source_folder(source_file: str) -> str:
     parts = {part.lower() for part in Path(source_file).parts}
-    for source in ("nse", "bse"):
+    for source in ("nse", "bse", "calibration"):
         if source in parts:
             return source
     return "unknown_source"
@@ -114,6 +114,8 @@ def write_financial_workbooks(
     for (symbol, period, source), facts in sorted(grouped.items()):
         available = {(fact["scope"], fact["statement"]) for fact in facts}
         required = {(scope, statement) for scope, statement, _sheet in statement_sheets}
+        if source == "calibration":
+            required = {("standalone", statement) for statement in ("balance_sheet", "profit_and_loss", "cash_flow")}
         missing = required - available
         if missing:
             labels = ", ".join(f"{scope} {statement}" for scope, statement in sorted(missing))
@@ -123,6 +125,8 @@ def write_financial_workbooks(
         workbook = Workbook()
         workbook.remove(workbook.active)
         for scope, statement, sheet_name in statement_sheets:
+            if (scope, statement) not in available:
+                continue
             sheet = workbook.create_sheet(sheet_name)
             sheet.append(["Line Item", "Value"])
             for cell in sheet[1]:

@@ -267,9 +267,31 @@ def _evidence_payload(evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
+def _rank_with_semantics(
+    chunks: list[dict[str, Any]], *, symbol: str, period: str, search_terms: list[str],
+    preferred_documents: list[str], semantic_index: Any | None,
+) -> list[dict[str, Any]]:
+    ranked = rank_evidence(
+        chunks, symbol=symbol, period=period, search_terms=search_terms,
+        preferred_documents=preferred_documents,
+    )
+    if semantic_index is None:
+        return ranked
+    query = " ".join(search_terms)
+    semantic = semantic_index.search(symbol=symbol, period=period, query=query)
+    merged = {item["chunk_id"]: item for item in ranked}
+    for item in semantic:
+        merged.setdefault(item["chunk_id"], item)
+    return sorted(
+        merged.values(),
+        key=lambda item: (-float(item.get("search_score", 0)), -float(item.get("semantic_score", 0)), item["page"]),
+    )[:5]
+
+
 def _financial_search_cards(
     definition: dict[str, Any], chunks: list[dict[str, Any]], companies: dict[str, dict[str, str]],
     analysis_summary: dict[str, Any], registry_version: str, direct_cards: list[dict[str, Any]],
+    semantic_index: Any | None = None,
 ) -> list[dict[str, Any]]:
     """Create a cited review card when a formula is not a single statement row."""
     cards = []
@@ -288,9 +310,10 @@ def _financial_search_cards(
             or (company["symbol"], result["period"]) in existing
         ):
             continue
-        evidence = rank_evidence(
+        evidence = _rank_with_semantics(
             chunks, symbol=company["symbol"], period=result["period"], search_terms=terms,
             preferred_documents=definition["source_spec"].get("preferred_documents", []),
+            semantic_index=semantic_index,
         )
         scope = infer_scope("\n".join(item["text"] for item in evidence)) if evidence else "unknown"
         card = _base_card(
@@ -319,17 +342,18 @@ def _financial_search_cards(
 
 def _evidence_cards(
     definition: dict[str, Any], chunks: list[dict[str, Any]], companies: dict[str, dict[str, str]],
-    analysis_summary: dict[str, Any], registry_version: str,
+    analysis_summary: dict[str, Any], registry_version: str, semantic_index: Any | None = None,
 ) -> list[dict[str, Any]]:
     cards = []
     for result in analysis_summary["results"]:
         company = companies.get(result["symbol"])
         if not company or not applies_to(definition, company["sector"], company["subsector"]):
             continue
-        evidence = rank_evidence(
+        evidence = _rank_with_semantics(
             chunks, symbol=company["symbol"], period=result["period"],
             search_terms=definition["source_spec"].get("search_terms", []),
             preferred_documents=definition["source_spec"].get("preferred_documents", []),
+            semantic_index=semantic_index,
         )
         scope = infer_scope("\n".join(item["text"] for item in evidence)) if evidence else "unknown"
         card = _base_card(
@@ -341,6 +365,10 @@ def _evidence_cards(
             _categorical_candidate(definition, evidence)
             if data_type == "categorical" else (None, [])
         )
+        semantic_score = None
+        if candidate is None and data_type == "categorical" and semantic_index is not None:
+            candidate, semantic_score, semantic_reasons = semantic_index.classify_dropdown(definition, evidence)
+            candidate_reasons.extend(semantic_reasons)
         reasons = list(candidate_reasons)
         if not evidence:
             reasons.append("no_direct_evidence")
@@ -350,7 +378,10 @@ def _evidence_cards(
                 {
                     "normalized_code": candidate,
                     "raw_value": option["label"],
-                    "explanation": "Automatic dropdown candidate; AI or human confirmation is required.",
+                    "explanation": (
+                        f"Semantic dropdown candidate (similarity {semantic_score:.2f}); confirmation is required."
+                        if semantic_score is not None else "Automatic dropdown candidate; confirmation is required."
+                    ),
                 }
             )
         elif evidence:
@@ -358,13 +389,19 @@ def _evidence_cards(
             if data_type == "text":
                 card["value"]["raw_value"] = evidence[0]["text"][:1200]
             card["value"]["explanation"] = "Candidate evidence located; AI or human confirmation is required."
-        card["status"] = "review_required" if evidence else "not_disclosed"
+        confidence = (
+            max(0.72, min(0.82, round(0.5 + 0.4 * semantic_score, 2)))
+            if candidate and semantic_score is not None else (0.74 if candidate and not candidate_reasons else (0.4 if evidence else 0.0))
+        )
+        blocking_reasons = [reason for reason in candidate_reasons if reason != "semantic_dropdown_match"]
+        confirmed_by_rules = candidate is not None and confidence >= 0.72 and not blocking_reasons
+        card["status"] = "found" if confirmed_by_rules else ("review_required" if evidence else "not_disclosed")
         card["evidence"] = _evidence_payload(evidence)
         card["quality"] = {
-            "confidence": 0.65 if candidate and not candidate_reasons else (0.4 if evidence else 0.0),
-            "extraction_method": "rule_assisted",
-            "requires_review": True,
-            "review_reasons": sorted(set(reasons or ["ai_or_human_confirmation_required"])),
+            "confidence": confidence,
+            "extraction_method": "semantic_assisted" if semantic_score is not None else "rule_assisted",
+            "requires_review": not confirmed_by_rules,
+            "review_reasons": sorted(set(reasons if not confirmed_by_rules else [])),
         }
         cards.append(card)
     return cards
@@ -372,7 +409,7 @@ def _evidence_cards(
 
 def build_observations(
     registry: dict[str, Any], analysis_summary: dict[str, Any], companies: dict[str, dict[str, str]],
-    chunks: list[dict[str, Any]], financial_facts: list[dict[str, Any]],
+    chunks: list[dict[str, Any]], financial_facts: list[dict[str, Any]], semantic_index: Any | None = None,
 ) -> list[dict[str, Any]]:
     cards = []
     for definition in registry["parameters"]:
@@ -385,12 +422,14 @@ def build_observations(
             cards.extend(
                 _financial_search_cards(
                     definition, chunks, companies, analysis_summary,
-                    registry["registry_version"], direct_cards,
+                    registry["registry_version"], direct_cards, semantic_index,
                 )
             )
         elif strategy == "evidence_search":
             cards.extend(
-                _evidence_cards(definition, chunks, companies, analysis_summary, registry["registry_version"])
+                _evidence_cards(
+                    definition, chunks, companies, analysis_summary, registry["registry_version"], semantic_index,
+                )
             )
         else:
             for result in analysis_summary["results"]:
@@ -432,7 +471,7 @@ def validate_observation_card(card: dict[str, Any]) -> None:
     if not isinstance(confidence, (int, float)) or not 0 <= confidence <= 1:
         raise ValueError("Observation confidence must be between 0 and 1")
     if card["quality"].get("extraction_method") not in {
-        "financial_table", "rule_assisted", "ai_assisted", "human_verified",
+        "financial_table", "rule_assisted", "semantic_assisted", "ai_assisted", "human_verified",
     }:
         raise ValueError("Invalid observation extraction_method")
     for evidence in card["evidence"]:

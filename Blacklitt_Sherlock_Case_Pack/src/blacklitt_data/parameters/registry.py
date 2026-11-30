@@ -118,13 +118,16 @@ def applies_to(definition: dict[str, Any], sector: str, subsector: str) -> bool:
     subsectors = {str(value).casefold() for value in applicability["subsectors"]}
     sector_match = bool({"*", "all"} & sectors) or sector.casefold() in sectors
     subsector_match = bool({"*", "all"} & subsectors) or subsector.casefold() in subsectors
+    normalized_subsector = re.sub(r"[^a-z0-9]+", "_", subsector.casefold()).strip("_")
     auto_groups = {"component_maker", "passenger_vehicle_oem", "two_wheeler_oem"}
     if (
         sector.casefold() == "auto"
-        and subsector.casefold() == "automobile and auto components"
+        and normalized_subsector == "automobile_and_auto_components"
         and auto_groups.issubset(subsectors)
     ):
         subsector_match = True
     if sector.casefold() == "realty" and subsector.casefold() == "realty":
         subsector_match = "residential_developer" in subsectors
+    if sector.casefold() == "auto" and normalized_subsector in auto_groups:
+        subsector_match = normalized_subsector in subsectors or bool({"*", "all"} & subsectors)
     return sector_match and subsector_match

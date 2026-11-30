@@ -27,7 +27,7 @@ FALLBACK_ROWS: list[tuple[str, str, re.Pattern[str]]] = [
     ("profit_and_loss", "Total Tax Expense", re.compile(r"total tax expense", re.I)),
     ("profit_and_loss", "Current Tax", re.compile(r"^current tax(?! assets| liabilities)", re.I)),
     ("profit_and_loss", "Profit for the Year", re.compile(r"profit for the year|(?:net )?profit after tax", re.I)),
-    ("cash_flow", "Net Cash from Operating Activities", re.compile(r"net cash(?: flow)? (?:generated from|used in|outflow from) operating activities", re.I)),
+    ("cash_flow", "Net Cash from Operating Activities", re.compile(r"net cash(?: flow)? (?:generated from|used in|outflow from|from) operating activities", re.I)),
     ("cash_flow", "Net Cash from Investing Activities", re.compile(r"net cash(?: flow)? .*?investing activities", re.I)),
     ("cash_flow", "Net Cash from Financing Activities", re.compile(r"net cash(?: flow)? .*?financing activities", re.I)),
     ("cash_flow", "Net Increase/(Decrease) in Cash", re.compile(r"net (?:increase|decrease)/?\(?decrease\)? in cash and cash equivalents|net increase/\(decrease\) in cash", re.I)),
@@ -51,6 +51,7 @@ def _fallback_facts(pdf_path: Path) -> list[dict[str, Any]]:
     for page_number, page in enumerate(PdfReader(str(pdf_path)).pages, start=1):
         text = page.extract_text() or ""
         lowered = text.lower()
+        synthetic_pack = "fictional company created for a case-study exercise" in lowered
         active_statements = set()
         if "balance sheet" in lowered:
             active_statements.add("balance_sheet")
@@ -86,7 +87,8 @@ def _fallback_facts(pdf_path: Path) -> list[dict[str, Any]]:
                 candidates.append(
                     {"statement": statement, "line_item": label, "value_1": current,
                      "value_2": prior, "page": page_number, "raw_label": line[:300],
-                     "match": "page_text_fallback", "source_file": str(pdf_path.resolve())}
+                     "match": "page_text_fallback", "source_file": str(pdf_path.resolve()),
+                     "scope": "standalone" if synthetic_pack else None}
                 )
                 break
 

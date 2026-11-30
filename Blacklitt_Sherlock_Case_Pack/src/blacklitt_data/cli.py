@@ -7,6 +7,7 @@ from pathlib import Path
 from .catalog import connect, load_companies, status_summary
 from .collector import DEFAULT_STORE, collect_documents, verify_run
 from .analysis import analyze_ingestion_run
+from .calibration import import_calibration_packs
 from .parameters import build_parameter_layer
 from .staging import DEFAULT_STAGING_STORE, STAGED_SOURCES, stage_source, verify_staged_run
 
@@ -44,6 +45,13 @@ def parser() -> argparse.ArgumentParser:
     analyze.add_argument("--symbol")
     analyze.add_argument("--no-docling", action="store_true")
 
+    calibration = sub.add_parser("calibration-import", help="split selected fictional case packs into annual-report runs")
+    calibration.add_argument("--packs-root", type=Path, required=True)
+    calibration.add_argument("--pack-ids", required=True, help="comma-separated IDs, for example CAL-001,CAL-008")
+    calibration.add_argument("--manifest", type=Path, default=Path("calibration_packs/manifest.csv"))
+    calibration.add_argument("--output", type=Path, default=Path("calibration_store/passenger_vehicle_oem"))
+    calibration.add_argument("--subsector", default="Passenger Vehicle OEM")
+
     parameterize = sub.add_parser(
         "parameterize", help="build parameter cards, financial tables and comparison outputs"
     )
@@ -66,6 +74,17 @@ def parser() -> argparse.ArgumentParser:
     parameterize.add_argument(
         "--sector", help="only build cards for companies in this sector",
     )
+    parameterize.add_argument(
+        "--ai-review", action="store_true",
+        help="send only cited cards below the confidence threshold to Gemini",
+    )
+    parameterize.add_argument(
+        "--ai-confidence-threshold", type=float, default=0.72,
+        help="Gemini handoff threshold; default is 0.72",
+    )
+    parameterize.add_argument("--ai-model", help="optional Gemini model override")
+    parameterize.add_argument("--semantic-retrieval", action="store_true", help="use sentence-embedding retrieval for similarly worded evidence")
+    parameterize.add_argument("--semantic-model", default="sentence-transformers/all-MiniLM-L6-v2")
 
     stage = sub.add_parser(
         "stage-source", help="download an isolated source without exposing it downstream"
@@ -124,6 +143,13 @@ def main(argv: list[str] | None = None) -> int:
             )
             print(json.dumps(result, indent=2))
             return 0 if result["ready"] == result["annual_reports_analyzed"] else 1
+        if args.command == "calibration-import":
+            result = import_calibration_packs(
+                packs_root=args.packs_root, manifest_file=args.manifest,
+                pack_ids=args.pack_ids.split(","), output=args.output, subsector=args.subsector,
+            )
+            print(json.dumps(result, indent=2))
+            return 0 if result["ready_for_extraction"] else 1
         if args.command == "parameterize":
             result = build_parameter_layer(
                 parameter_file=args.parameters,
@@ -135,6 +161,11 @@ def main(argv: list[str] | None = None) -> int:
                 document_scope=args.documents,
                 include_drafts=args.include_drafts,
                 sector_filter=args.sector,
+                ai_review=args.ai_review,
+                ai_confidence_threshold=args.ai_confidence_threshold,
+                ai_model=args.ai_model,
+                semantic_retrieval=args.semantic_retrieval,
+                semantic_model=args.semantic_model,
                 progress=print,
             )
             print(json.dumps(result, indent=2))

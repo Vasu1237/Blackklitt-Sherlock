@@ -1,6 +1,6 @@
 # Third-party components
 
-Blacklitt uses small adapters around the following MIT-licensed public projects.
+Blacklitt uses small adapters around the following public projects.
 Full upstream repositories are not copied into this repository.
 
 | Component | Upstream commit | Reused capability |
@@ -11,6 +11,10 @@ Full upstream repositories are not copied into this repository.
 | financial-red-flag-auditor-skill | `48468c515f4045de43d13da2333292da7630aaea` | Deterministic red-flag rule design |
 | finvariant | `77dd4048ecab5567047acfea067cc79cc0e816d6` | Accounting invariant validation |
 | LEDGER | `03ae4514d501238cdfae73078ec8815d0ed6b046` | Hard-gate, data-closure and scorecard evaluation design |
+| sentence-transformers | upstream semantic-search example | Local page-cited semantic retrieval and ranking |
+| Financial_Multi_Agent | `9eae931b9603b1d9fbab16f7107d3902bede4fdf` | Persistent Chroma vector-store structure for page-cited chunks |
 
-Each upstream `LICENSE` is MIT. Copyright remains with the respective authors.
+The first six projects and `Financial_Multi_Agent` are MIT-licensed.
+`sentence-transformers` is Apache License 2.0. Copyright remains with the
+respective authors.
 The exact commit pins above make the integration reproducible and auditable.

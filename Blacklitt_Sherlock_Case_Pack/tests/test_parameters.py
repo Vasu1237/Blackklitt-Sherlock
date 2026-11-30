@@ -86,6 +86,7 @@ def test_auto_taxonomy_matches_the_current_company_universe():
         "subsectors": ["component_maker", "passenger_vehicle_oem", "two_wheeler_oem"],
     }
     assert applies_to(definition, "Auto", "Automobile and Auto Components") is True
+    assert applies_to(definition, "Auto", "Passenger Vehicle OEM") is True
 
 
 def test_coarse_realty_taxonomy_is_conservative():
@@ -247,7 +248,7 @@ def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp
     assert result["counts"]["financial_facts"] == 12
     assert result["counts"]["observation_cards"] == 5
     assert result["counts"]["financial_cards_ready"] == 4
-    assert result["counts"]["review_queue"] == 1
+    assert result["counts"]["review_queue"] == 0
     assert result["counts"]["time_comparisons"] == 2
     assert result["counts"]["evidence_chunks"] >= 1
     current_workbook = (
@@ -283,7 +284,7 @@ def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp
     )
     qualitative_card = next(card for card in cards if card["parameter"]["id"] == "revenue_recognition_method")
     assert financial_card["value"]["normalized_value"] == 10_000_000
-    assert qualitative_card["status"] == "review_required"
+    assert qualitative_card["status"] == "found"
     assert qualitative_card["value"]["normalized_code"] == "point_in_time"
 
     database = Path(result["outputs"]["parameter_database"])
