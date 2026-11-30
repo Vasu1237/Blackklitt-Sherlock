@@ -1,6 +1,6 @@
 {
   "registry_id": "blacklitt_capital_goods_parameters",
-  "registry_version": "1.0.0",
+  "registry_version": "2.0.0",
   "description": "Sector-specific parameter definitions and five-part analytical framework for Capital Goods.",
   "parameters": [
     {
