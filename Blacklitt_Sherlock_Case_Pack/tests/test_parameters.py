@@ -7,6 +7,7 @@ from openpyxl import load_workbook
 
 from blacklitt_data.parameters.pipeline import build_parameter_layer
 from blacklitt_data.parameters.observations import _calculated_financial_cards, _financial_search_cards
+from blacklitt_data.parameters.comparison import peer_comparisons
 from blacklitt_data.parameters.registry import applies_to, load_registry, validate_definition
 
 
@@ -51,7 +52,7 @@ def test_categorical_definition_requires_dropdown_values():
 
 
 def test_supplied_auto_parameter_registry_is_valid_and_can_include_drafts():
-    parameter_file = Path(__file__).parents[1] / "auto_parameters_updated.json"
+    parameter_file = Path(__file__).parents[1] / "auto_parameters_v5.json"
     registry = load_registry(parameter_file, active_only=False)
     assert registry["registry_id"] == "blacklitt_auto_parameters"
     assert len(registry["parameters"]) == 59
@@ -60,7 +61,7 @@ def test_supplied_auto_parameter_registry_is_valid_and_can_include_drafts():
 
 
 def test_supplied_realty_parameter_list_is_valid_and_can_include_drafts():
-    parameter_file = Path(__file__).parents[1] / "realty_parameters_updated.json"
+    parameter_file = Path(__file__).parents[1] / "realty_parameters_v5.json"
     registry = load_registry(parameter_file, active_only=False)
     assert registry["registry_id"] == "blacklitt_realty_parameters"
     assert len(registry["parameters"]) == 65
@@ -69,7 +70,7 @@ def test_supplied_realty_parameter_list_is_valid_and_can_include_drafts():
 
 
 def test_supplied_capital_goods_parameter_registry_is_valid_and_can_include_drafts():
-    parameter_file = Path(__file__).parents[1] / "capital_goods_parameters.json"
+    parameter_file = Path(__file__).parents[1] / "capital_goods_parameters_v5.json"
     registry = load_registry(parameter_file, active_only=False)
     assert registry["registry_id"] == "blacklitt_capital_goods_parameters"
     assert len(registry["parameters"]) == 54
@@ -162,6 +163,25 @@ def test_explicit_calculation_spec_is_calculated_locally_from_exact_rows():
     assert cards[0]["status"] == "found"
     assert cards[0]["value"]["normalized_value"] == 25.0
     assert cards[0]["quality"]["requires_review"] is False
+
+
+def test_raw_financial_values_are_not_used_for_peer_comparison():
+    definitions = {"amount": {"comparison_spec": {"peer": True, "peer_group": "subsector"}}}
+    observations = [
+        {
+            "card_id": "a", "parameter": {"id": "amount"}, "status": "found",
+            "company": {"symbol": "A", "name": "A", "sector": "Auto", "subsector": "OEM"},
+            "period": {"financial_year": "FY2025-26", "scope": "consolidated"},
+            "value": {"reported_value": 100.0, "normalized_value": None, "normalized_code": None},
+        },
+        {
+            "card_id": "b", "parameter": {"id": "amount"}, "status": "found",
+            "company": {"symbol": "B", "name": "B", "sector": "Auto", "subsector": "OEM"},
+            "period": {"financial_year": "FY2025-26", "scope": "consolidated"},
+            "value": {"reported_value": 200.0, "normalized_value": None, "normalized_code": None},
+        },
+    ]
+    assert peer_comparisons(observations, definitions) == []
 
 
 def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp_path):

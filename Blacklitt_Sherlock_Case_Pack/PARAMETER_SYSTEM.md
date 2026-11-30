@@ -16,13 +16,15 @@ dataset:
 
 Copy `config/parameters/mvp_parameters.json` and edit the copy. Every parameter
 must follow `config/parameters/parameter_definition.schema.json`. The three
-working registries are `auto_parameters.json`, `realty_parameters.json` and
-`capital_goods_parameters.json`. Each contains definitions for only its named
+working registries are `auto_parameters_v5.json`, `realty_parameters_v5.json` and
+`capital_goods_parameters_v5.json`. Each contains definitions for only its named
 sector. The loader accepts a versioned registry object or a plain JSON list.
 
 Use `financial_statement` when a parameter maps to an exact standardized line
-item. A financial formula may also use this strategy: the agent searches for
-its components and creates a cited review card rather than inventing a result.
+item. A financial formula may also use this strategy. When it includes an
+explicit `calculation_spec`, the agent calculates it locally only from exact,
+normalised statement rows; otherwise it records a local diagnostic rather than
+inventing a result.
 Use `evidence_search` for policies, explanations and disclosures. Use
 `external_data` for a source that has not yet been connected.
 
@@ -50,7 +52,7 @@ definitions against only Auto companies, run:
 
 ```powershell
 .venv\Scripts\blacklitt-data.exe parameterize `
-  --parameters auto_parameters.json `
+  --parameters auto_parameters_v5.json `
   --analysis-run latest `
   --documents all `
   --sector Auto `
