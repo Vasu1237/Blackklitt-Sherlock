@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .evidence import infer_scale, infer_scope, rank_evidence
+from .financial_rules import normalised_inr_crore, resolved_scope
 from .registry import applies_to
 
 
@@ -33,7 +34,8 @@ def _page_lookup(result: dict[str, Any]) -> dict[int, str]:
 
 
 def collect_financial_facts(
-    analysis_summary: dict[str, Any], companies: dict[str, dict[str, str]],
+    analysis_summary: dict[str, Any], companies: dict[str, dict[str, str]], *,
+    financial_rules: dict[str, Any],
 ) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     for result in analysis_summary["results"]:
@@ -42,13 +44,26 @@ def collect_financial_facts(
         if not company:
             continue
         pages = _page_lookup(result)
+        report_text = "\n".join(pages.values())
         statements_path = Path(result["output"]) / "statements" / "statements.json"
         statement_data = json.loads(statements_path.read_text(encoding="utf-8"))
         for fact in statement_data.get("facts", []):
             page = int(fact.get("page") or 0)
             page_text = pages.get(page, "")
             unit, currency, multiplier = infer_scale(page_text)
-            scope = fact.get("scope") or infer_scope(page_text)
+            unit_source = "statement_page"
+            if unit == "unknown":
+                unit, currency, multiplier = infer_scale(report_text)
+                unit_source = "report" if unit != "unknown" else "unresolved"
+            detected_scope = str(fact.get("scope") or infer_scope(page_text))
+            scope_source = "statement_fact_or_page"
+            if detected_scope == "unknown":
+                detected_scope = infer_scope(report_text)
+                scope_source = "report" if detected_scope != "unknown" else "unresolved"
+            scope, scope_resolution = resolved_scope(
+                detected_scope,
+                default_scope=financial_rules["scope_resolution"]["default_when_unlabelled"],
+            )
             values = [
                 (result["period"], fact.get("value_1"), "reported_current_period"),
                 (previous_financial_year(result["period"]), fact.get("value_2"), "reported_comparative"),
@@ -57,7 +72,11 @@ def collect_financial_facts(
                 if period is None:
                     continue
                 numeric_value = float(value) if isinstance(value, (int, float)) else None
-                normalized = numeric_value * multiplier if numeric_value is not None and unit != "unknown" else None
+                normalized_inr = numeric_value * multiplier if numeric_value is not None and unit != "unknown" else None
+                normalized_crore, normalization_status = normalised_inr_crore(
+                    numeric_value, currency=currency, unit=unit,
+                    multiplier=multiplier if unit != "unknown" else None,
+                )
                 record = {
                     "fact_id": _id(
                         symbol, period, scope, fact["statement"], fact["line_item"],
@@ -77,7 +96,12 @@ def collect_financial_facts(
                     "reported_unit": unit,
                     "currency": currency,
                     "scale_multiplier": multiplier if unit != "unknown" else None,
-                    "normalized_value_inr": normalized,
+                    "normalized_value_inr": normalized_inr,
+                    "normalized_value_inr_crore": normalized_crore,
+                    "normalization_status": normalization_status,
+                    "unit_resolution_source": unit_source,
+                    "scope_resolution_source": scope_source,
+                    "scope_assumed": scope_resolution.startswith("assumed_"),
                     "value_origin": origin,
                     "source_file": fact.get("source_file") or result["source_pdf"],
                     "source_page": page,
@@ -163,13 +187,10 @@ def _financial_cards(
             analysis_summary["analysis_run_id"], registry_version,
         )
         unit_unknown = fact["reported_unit"] == "unknown"
-        scope_unknown = fact["scope"] == "unknown"
         validation_failed = not result_by_symbol[fact["symbol"]]["scorecard"]["gates"].get("accounting_invariants", False)
         reasons = []
         if unit_unknown:
             reasons.append("unit_unknown")
-        if scope_unknown:
-            reasons.append("scope_unknown")
         if validation_failed:
             reasons.append("accounting_validation_failed")
         if fact["reported_value"] is None:
@@ -179,10 +200,10 @@ def _financial_cards(
             {
                 "raw_value": fact["reported_value"],
                 "reported_value": fact["reported_value"],
-                "normalized_value": fact["normalized_value_inr"],
-                "unit": fact["reported_unit"],
-                "currency": fact["currency"],
-                "scale_multiplier": fact["scale_multiplier"],
+                "normalized_value": fact["normalized_value_inr_crore"],
+                "unit": "INR crore" if fact["normalized_value_inr_crore"] is not None else fact["reported_unit"],
+                "currency": "INR" if fact["normalized_value_inr_crore"] is not None else fact["currency"],
+                "scale_multiplier": 1.0 if fact["normalized_value_inr_crore"] is not None else fact["scale_multiplier"],
                 "explanation": (
                     f"Reported as {fact['reported_value']:g} {fact['reported_unit']}."
                     if fact["reported_value"] is not None else "Reported as nil in the statement."
@@ -198,6 +219,14 @@ def _financial_cards(
                 "chunk_id": None,
             }
         ]
+        card["provenance"]["financial_processing"] = {
+            "reported_unit": fact["reported_unit"],
+            "reported_currency": fact["currency"],
+            "unit_resolution_source": fact["unit_resolution_source"],
+            "normalization_status": fact["normalization_status"],
+            "scope_resolution_source": fact["scope_resolution_source"],
+            "scope_assumed_consolidated": fact["scope_assumed"] and fact["scope"] == "consolidated",
+        }
         card["quality"] = {
             "confidence": 1.0 if not reasons else 0.7,
             "extraction_method": "financial_table",

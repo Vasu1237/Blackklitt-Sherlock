@@ -54,6 +54,16 @@ def test_only_cited_cards_below_point_72_are_sent_to_gemini():
     assert len(prompts) == 1
 
 
+def test_routine_financial_diagnostics_stay_out_of_model_review():
+    card = _card(0.45)
+    card["quality"]["review_reasons"] = ["derived_metric_calculation_required"]
+    records = review_low_confidence_cards(
+        [card], {"revenue_method": _definition()}, threshold=0.72,
+        generate_fn=lambda *_args, **_kwargs: "should not be called",
+    )
+    assert records == []
+
+
 def test_review_calls_are_batched():
     prompts = []
 

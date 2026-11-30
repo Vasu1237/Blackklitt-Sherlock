@@ -283,7 +283,10 @@ def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp
         and card["period"]["scope"] == "standalone"
     )
     qualitative_card = next(card for card in cards if card["parameter"]["id"] == "revenue_recognition_method")
-    assert financial_card["value"]["normalized_value"] == 10_000_000
+    assert financial_card["value"]["normalized_value"] == 1.0
+    assert financial_card["value"]["unit"] == "INR crore"
+    metadata = json.loads((document_store / "companies" / "DLF" / "company_metadata.json").read_text(encoding="utf-8"))
+    assert metadata["sector_analysis_presentation"] == {"currency": "INR", "unit": "crore", "inr_per_unit": 10_000_000}
     assert qualitative_card["status"] == "found"
     assert qualitative_card["value"]["normalized_code"] == "point_in_time"
 

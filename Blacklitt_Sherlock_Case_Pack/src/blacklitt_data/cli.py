@@ -85,6 +85,10 @@ def parser() -> argparse.ArgumentParser:
     parameterize.add_argument("--ai-model", help="optional Gemini model override")
     parameterize.add_argument("--semantic-retrieval", action="store_true", help="use sentence-embedding retrieval for similarly worded evidence")
     parameterize.add_argument("--semantic-model", default="sentence-transformers/all-MiniLM-L6-v2")
+    parameterize.add_argument(
+        "--financial-rules", type=Path, default=Path("config/financial_processing_rules.json"),
+        help="financial-statement unit, scope and calculation rules JSON",
+    )
 
     stage = sub.add_parser(
         "stage-source", help="download an isolated source without exposing it downstream"
@@ -166,6 +170,7 @@ def main(argv: list[str] | None = None) -> int:
                 ai_model=args.ai_model,
                 semantic_retrieval=args.semantic_retrieval,
                 semantic_model=args.semantic_model,
+                financial_rules_file=args.financial_rules,
                 progress=print,
             )
             print(json.dumps(result, indent=2))

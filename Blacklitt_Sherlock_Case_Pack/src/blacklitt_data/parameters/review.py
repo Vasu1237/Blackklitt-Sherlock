@@ -11,12 +11,25 @@ from ..gemini import DEFAULT_MODEL, GeminiError, generate
 
 DEFAULT_CONFIDENCE_THRESHOLD = 0.72
 
+# These are data-processing diagnostics, not questions of interpretation.  A
+# language model cannot safely resolve them without a defined calculation or an
+# authorised unit/FX rule, so they stay in the local review queue instead.
+NON_MODEL_REVIEW_REASONS = {
+    "derived_metric_calculation_required",
+    "financial_line_item_not_found",
+    "unit_unknown",
+    "scope_unknown",
+    "accounting_validation_failed",
+    "reported_value_missing",
+}
+
 
 def _eligible(card: dict[str, Any], threshold: float) -> bool:
     return (
         card["status"] == "review_required"
         and bool(card["evidence"])
         and float(card["quality"]["confidence"]) < threshold
+        and not (set(card["quality"].get("review_reasons", [])) & NON_MODEL_REVIEW_REASONS)
     )
 
 
