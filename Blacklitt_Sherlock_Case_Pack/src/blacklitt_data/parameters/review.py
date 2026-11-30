@@ -21,6 +21,9 @@ NON_MODEL_REVIEW_REASONS = {
     "scope_unknown",
     "accounting_validation_failed",
     "reported_value_missing",
+    "calculation_input_ambiguous",
+    "calculation_inputs_missing",
+    "calculation_not_possible",
 }
 
 

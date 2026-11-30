@@ -33,6 +33,16 @@
     "calculate_only_from_explicit_calculation_specifications": true,
     "require_all_inputs_to_be_exact_standardised_statement_rows": true,
     "perform_supported_arithmetic_locally": true,
+    "supported_operations": ["add", "subtract", "multiply", "divide", "ratio"],
+    "calculation_spec_format": {
+      "operation": "ratio",
+      "inputs": [
+        {"financial_line_item": "Numerator row", "statement": "profit_and_loss"},
+        {"financial_line_item": "Denominator row", "statement": "profit_and_loss"}
+      ],
+      "multiplier": 100,
+      "unit": "percentage"
+    },
     "missing_or_unresolved_input_action": "not_disclosed_with_local_diagnostic",
     "missing_or_unresolved_input_model_review": false,
     "ambiguous_input_mapping_action": "review_required_with_local_diagnostic",

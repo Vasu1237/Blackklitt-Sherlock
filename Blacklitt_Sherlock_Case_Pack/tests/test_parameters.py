@@ -6,7 +6,7 @@ import pytest
 from openpyxl import load_workbook
 
 from blacklitt_data.parameters.pipeline import build_parameter_layer
-from blacklitt_data.parameters.observations import _financial_search_cards
+from blacklitt_data.parameters.observations import _calculated_financial_cards, _financial_search_cards
 from blacklitt_data.parameters.registry import applies_to, load_registry, validate_definition
 
 
@@ -51,7 +51,7 @@ def test_categorical_definition_requires_dropdown_values():
 
 
 def test_supplied_auto_parameter_registry_is_valid_and_can_include_drafts():
-    parameter_file = Path(__file__).parents[1] / "auto_parameters.json"
+    parameter_file = Path(__file__).parents[1] / "auto_parameters_updated.json"
     registry = load_registry(parameter_file, active_only=False)
     assert registry["registry_id"] == "blacklitt_auto_parameters"
     assert len(registry["parameters"]) == 59
@@ -60,7 +60,7 @@ def test_supplied_auto_parameter_registry_is_valid_and_can_include_drafts():
 
 
 def test_supplied_realty_parameter_list_is_valid_and_can_include_drafts():
-    parameter_file = Path(__file__).parents[1] / "realty_parameters.json"
+    parameter_file = Path(__file__).parents[1] / "realty_parameters_updated.json"
     registry = load_registry(parameter_file, active_only=False)
     assert registry["registry_id"] == "blacklitt_realty_parameters"
     assert len(registry["parameters"]) == 65
@@ -123,6 +123,45 @@ def test_formula_parameter_creates_cited_review_card():
     assert cards[0]["status"] == "review_required"
     assert cards[0]["evidence"][0]["page"] == 100
     assert "derived_metric_calculation_required" in cards[0]["quality"]["review_reasons"]
+
+
+def test_explicit_calculation_spec_is_calculated_locally_from_exact_rows():
+    definition = _definition(
+        "other_income_to_pbt", strategy="financial_statement", data_type="percentage",
+        line_item="Other income / Profit before tax",
+    )
+    definition["applicability"] = {"sectors": ["Auto"], "subsectors": ["all"]}
+    definition["calculation_spec"] = {
+        "operation": "ratio", "multiplier": 100, "unit": "percentage",
+        "inputs": [
+            {"financial_line_item": "Other Income", "statement": "profit_and_loss"},
+            {"financial_line_item": "Profit Before Tax", "statement": "profit_and_loss"},
+        ],
+    }
+    company = {"CAL-001": {
+        "name": "Quorin Cars Ltd", "symbol": "CAL-001", "isin": "CAL-001",
+        "sector": "Auto", "subsector": "Passenger Vehicle OEM",
+    }}
+    facts = [
+        {
+            "fact_id": "other-income", "symbol": "CAL-001", "period": "FY2025-26", "scope": "consolidated",
+            "statement": "profit_and_loss", "line_item": "Other Income", "standardized_line_item": "Other Income",
+            "normalized_value_inr_crore": 25.0, "value_origin": "reported_current_period",
+            "source_file": "report.pdf", "source_page": 12, "source_excerpt": "Other income 25",
+        },
+        {
+            "fact_id": "pbt", "symbol": "CAL-001", "period": "FY2025-26", "scope": "consolidated",
+            "statement": "profit_and_loss", "line_item": "Profit Before Tax", "standardized_line_item": "Profit Before Tax",
+            "normalized_value_inr_crore": 100.0, "value_origin": "reported_current_period",
+            "source_file": "report.pdf", "source_page": 12, "source_excerpt": "Profit before tax 100",
+        },
+    ]
+    summary = {"analysis_run_id": "analysis-1", "results": [{"symbol": "CAL-001", "period": "FY2025-26"}]}
+    cards = _calculated_financial_cards(definition, facts, company, summary, "1.0.0")
+    assert len(cards) == 1
+    assert cards[0]["status"] == "found"
+    assert cards[0]["value"]["normalized_value"] == 25.0
+    assert cards[0]["quality"]["requires_review"] is False
 
 
 def test_parameter_pipeline_builds_company_year_excels_cards_and_comparisons(tmp_path):

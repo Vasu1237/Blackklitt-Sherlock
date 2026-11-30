@@ -66,6 +66,18 @@ def validate_definition(definition: dict[str, Any]) -> None:
         if not source_spec.get("search_terms") or not source_spec.get("extraction_question"):
             raise ValueError(f"{parameter_id}: evidence_search requires search_terms and extraction_question")
 
+    calculation = definition.get("calculation_spec") or source_spec.get("calculation_spec")
+    if calculation is not None:
+        if not isinstance(calculation, dict):
+            raise ValueError(f"{parameter_id}: calculation_spec must be an object")
+        if calculation.get("operation") not in {"add", "subtract", "multiply", "divide", "ratio"}:
+            raise ValueError(f"{parameter_id}: calculation_spec has an invalid operation")
+        inputs = calculation.get("inputs")
+        if not isinstance(inputs, list) or len(inputs) < 2:
+            raise ValueError(f"{parameter_id}: calculation_spec needs at least two inputs")
+        if any(not isinstance(item, dict) or not item.get("financial_line_item") for item in inputs):
+            raise ValueError(f"{parameter_id}: each calculation input needs financial_line_item")
+
     comparison = definition["comparison_spec"]
     _required(comparison, {"time_series", "peer", "norm", "peer_group"}, f"{parameter_id}.comparison_spec")
     if comparison["norm"] and not comparison.get("norm_rule"):

@@ -237,6 +237,124 @@ def _financial_cards(
     return cards
 
 
+def _calculation_spec(definition: dict[str, Any]) -> dict[str, Any] | None:
+    return definition.get("calculation_spec") or definition["source_spec"].get("calculation_spec")
+
+
+def _calculate(operation: str, values: list[float], multiplier: float) -> float | None:
+    if operation == "add":
+        result = sum(values)
+    elif operation == "subtract":
+        result = values[0] - sum(values[1:])
+    elif operation == "multiply":
+        result = 1.0
+        for value in values:
+            result *= value
+    elif operation in {"divide", "ratio"}:
+        if len(values) != 2 or values[1] == 0:
+            return None
+        result = values[0] / values[1]
+    else:
+        return None
+    return result * multiplier
+
+
+def _calculated_financial_cards(
+    definition: dict[str, Any], facts: list[dict[str, Any]], companies: dict[str, dict[str, str]],
+    analysis_summary: dict[str, Any], registry_version: str,
+) -> list[dict[str, Any]]:
+    """Calculate only explicitly defined metrics from exact normalised statement rows."""
+    spec = _calculation_spec(definition)
+    if spec is None:
+        return []
+    operation = spec["operation"]
+    inputs = spec["inputs"]
+    multiplier = float(spec.get("multiplier", 1))
+    cards: list[dict[str, Any]] = []
+    for result in analysis_summary["results"]:
+        company = companies.get(result["symbol"])
+        if not company or not applies_to(definition, company["sector"], company["subsector"]):
+            continue
+        current_facts = [
+            fact for fact in facts
+            if fact["symbol"] == company["symbol"] and fact["period"] == result["period"]
+        ]
+        for scope in sorted({fact["scope"] for fact in current_facts}):
+            selected: list[dict[str, Any]] = []
+            missing = False
+            ambiguous = False
+            for input_spec in inputs:
+                label = str(input_spec["financial_line_item"]).casefold()
+                statement = input_spec.get("statement")
+                matches = [
+                    fact for fact in current_facts
+                    if fact["scope"] == scope
+                    and (fact.get("standardized_line_item") or fact["line_item"]).casefold() == label
+                    and (statement is None or fact["statement"] == statement)
+                    and fact["normalized_value_inr_crore"] is not None
+                ]
+                current = [fact for fact in matches if fact["value_origin"] == "reported_current_period"]
+                matches = current or matches
+                if not matches:
+                    missing = True
+                    continue
+                if len(matches) != 1:
+                    ambiguous = True
+                    continue
+                selected.append(matches[0])
+            card = _base_card(
+                definition, company, result["period"], scope,
+                analysis_summary["analysis_run_id"], registry_version,
+            )
+            card["evidence"] = [
+                {
+                    "document_type": "annual_report", "source_file": fact["source_file"],
+                    "page": fact["source_page"], "excerpt": fact["source_excerpt"], "chunk_id": None,
+                }
+                for fact in selected
+            ]
+            if ambiguous:
+                reason, status, requires_review = "calculation_input_ambiguous", "review_required", True
+                explanation = "A named calculation input matched more than one normalised statement row."
+            elif missing or len(selected) != len(inputs):
+                reason, status, requires_review = "calculation_inputs_missing", "not_disclosed", False
+                explanation = "One or more named calculation inputs are absent or cannot be normalised to INR crore."
+            else:
+                value = _calculate(operation, [float(fact["normalized_value_inr_crore"]) for fact in selected], multiplier)
+                if value is None:
+                    reason, status, requires_review = "calculation_not_possible", "not_disclosed", False
+                    explanation = "The defined calculation cannot be performed (for example, a zero denominator)."
+                else:
+                    card["status"] = "found"
+                    card["value"].update({
+                        "raw_value": value, "normalized_value": value,
+                        "unit": spec.get("unit") or definition["value_spec"].get("unit"),
+                        "currency": "INR" if definition["value_spec"].get("data_type") == "currency" else None,
+                        "scale_multiplier": 1.0,
+                        "explanation": "Calculated locally from exact normalised statement inputs.",
+                    })
+                    card["quality"] = {
+                        "confidence": 1.0, "extraction_method": "calculated_financial_statement",
+                        "requires_review": False, "review_reasons": [],
+                    }
+                    card["provenance"]["calculation"] = {
+                        "operation": operation, "multiplier": multiplier,
+                        "inputs": [fact["fact_id"] for fact in selected],
+                    }
+                    cards.append(card)
+                    continue
+            card["status"] = status
+            card["value"]["explanation"] = explanation
+            card["quality"] = {
+                "confidence": 0.0 if status == "not_disclosed" else 0.4,
+                "extraction_method": "calculated_financial_statement",
+                "requires_review": requires_review,
+                "review_reasons": [reason],
+            }
+            cards.append(card)
+    return cards
+
+
 def _categorical_candidate(definition: dict[str, Any], evidence: list[dict[str, Any]]) -> tuple[str | None, list[str]]:
     combined = "\n".join(item["text"] for item in evidence).casefold()
     matches: dict[str, int] = {}
@@ -448,10 +566,14 @@ def build_observations(
                 definition, financial_facts, companies, analysis_summary, registry["registry_version"]
             )
             cards.extend(direct_cards)
+            calculated_cards = _calculated_financial_cards(
+                definition, financial_facts, companies, analysis_summary, registry["registry_version"]
+            )
+            cards.extend(calculated_cards)
             cards.extend(
                 _financial_search_cards(
                     definition, chunks, companies, analysis_summary,
-                    registry["registry_version"], direct_cards, semantic_index,
+                    registry["registry_version"], direct_cards + calculated_cards, semantic_index,
                 )
             )
         elif strategy == "evidence_search":
