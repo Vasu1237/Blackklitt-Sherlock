@@ -118,6 +118,12 @@ def write_financial_workbooks(
             required = {("standalone", statement) for statement in ("balance_sheet", "profit_and_loss", "cash_flow")}
         missing = required - available
         if missing:
+            # The fictional calibration packs contain comparative figures from the
+            # preceding financial year in some annual reports.  Those comparative
+            # extracts are not a complete primary statement set, so do not create
+            # a misleading partial workbook or block the observation-card run.
+            if source == "calibration":
+                continue
             labels = ", ".join(f"{scope} {statement}" for scope, statement in sorted(missing))
             raise ValueError(
                 f"Incomplete primary statements for {symbol} {period} ({source}): {labels}"
