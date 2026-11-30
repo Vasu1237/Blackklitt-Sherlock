@@ -15,9 +15,10 @@ dataset:
 ## Define sector parameters
 
 Copy `config/parameters/mvp_parameters.json` and edit the copy. Every parameter
-must follow `config/parameters/parameter_definition.schema.json`. The loader
-accepts either a versioned registry object or a plain JSON list of definition
-cards such as `parameters.json`.
+must follow `config/parameters/parameter_definition.schema.json`. The three
+working registries are `auto_parameters.json`, `realty_parameters.json` and
+`capital_goods_parameters.json`. Each contains definitions for only its named
+sector. The loader accepts a versioned registry object or a plain JSON list.
 
 Use `financial_statement` when a parameter maps to an exact standardized line
 item. A financial formula may also use this strategy: the agent searches for
@@ -49,7 +50,7 @@ definitions against only Auto companies, run:
 
 ```powershell
 .venv\Scripts\blacklitt-data.exe parameterize `
-  --parameters parameters.json `
+  --parameters auto_parameters.json `
   --analysis-run latest `
   --documents all `
   --sector Auto `

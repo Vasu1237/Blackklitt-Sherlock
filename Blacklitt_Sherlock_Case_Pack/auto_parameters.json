@@ -1,0 +1,3716 @@
+{
+  "registry_id": "blacklitt_auto_parameters",
+  "registry_version": "1.0.0",
+  "description": "Sector-specific parameter definitions for Auto.",
+  "parameters": [
+    {
+      "parameter_id": "auto_revenue_recognition_trigger",
+      "name": "Auto revenue recognition trigger",
+      "description": "The point at which the company recognises revenue on a vehicle sold through dealers.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "categorical",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ],
+        "allowed_values": [
+          {
+            "code": "dispatch_to_dealer",
+            "label": "On dispatch to dealer",
+            "definition": "Control passes to the dealer when the vehicle leaves the plant or depot.",
+            "aliases": [
+              "on dispatch",
+              "on despatch"
+            ]
+          },
+          {
+            "code": "delivery_to_dealer",
+            "label": "On delivery to dealer",
+            "definition": "Control passes when the dealer receives the vehicle.",
+            "aliases": [
+              "on delivery"
+            ]
+          },
+          {
+            "code": "retail_to_customer",
+            "label": "On retail sale to customer",
+            "definition": "Revenue waits for the dealer's sale to the end customer.",
+            "aliases": [
+              "sell-out"
+            ]
+          },
+          {
+            "code": "other",
+            "label": "Other or unclassified",
+            "definition": "Any wording that fits none of the codes above; always routed to review."
+          }
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "revenue is recognised",
+          "control of vehicles",
+          "passes to the dealer"
+        ],
+        "extraction_question": "At what point does the company say revenue on vehicles sold to dealers is recognised?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "neutral"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "code_is_other",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (revenue and dealer channel). Ease of manipulation (assessment): low, a change is restated."
+      }
+    },
+    {
+      "parameter_id": "auto_dealer_incentive_presentation",
+      "name": "Dealer incentive presentation",
+      "description": "How dealer incentives, discounts and schemes are presented in the income statement.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "categorical",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ],
+        "allowed_values": [
+          {
+            "code": "netted_from_revenue",
+            "label": "Netted from revenue",
+            "definition": "Incentives and discounts reduce reported revenue."
+          },
+          {
+            "code": "shown_as_expense",
+            "label": "Shown as selling expense",
+            "definition": "Incentives are an expense line, leaving revenue gross."
+          },
+          {
+            "code": "other",
+            "label": "Other or unclassified",
+            "definition": "Any wording that fits neither code; routed to review."
+          }
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "dealer incentive",
+          "discounts",
+          "schemes",
+          "variable consideration"
+        ],
+        "extraction_question": "Are dealer incentives and discounts deducted from revenue or shown as an expense?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "neutral"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "code_is_other",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (dealer incentives and discounts netted from revenue). Ease of manipulation (assessment): high, netted in revenue and settled after year end."
+      }
+    },
+    {
+      "parameter_id": "auto_dealer_incentive_accrual_pct_sales",
+      "name": "Dealer incentive accrual as share of sales",
+      "description": "Year-end accrual for dealer incentives and schemes divided by revenue.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Provision or accrual for dealer incentives and schemes / revenue from operations"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "lower_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (dealer incentives). Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "auto_warranty_provision_basis",
+      "name": "Warranty provision basis",
+      "description": "The basis on which the warranty provision is estimated.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "categorical",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ],
+        "allowed_values": [
+          {
+            "code": "per_unit_rate",
+            "label": "Rate per unit sold",
+            "definition": "A fixed amount per vehicle sold over the warranty period."
+          },
+          {
+            "code": "percent_of_sales",
+            "label": "Percentage of sales",
+            "definition": "A percentage of revenue."
+          },
+          {
+            "code": "claims_history",
+            "label": "Estimated from claims history",
+            "definition": "Expected claims from past experience or actuarial method."
+          },
+          {
+            "code": "other",
+            "label": "Other or unclassified",
+            "definition": "Any wording that fits none of the codes above; routed to review."
+          }
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "warranty",
+          "provision for warranty",
+          "claims experience"
+        ],
+        "extraction_question": "How is the warranty provision calculated and on what basis?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "neutral"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "code_is_other",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (warranty provisions). Ease of manipulation (assessment): high, an estimate applied going forward only."
+      }
+    },
+    {
+      "parameter_id": "auto_warranty_provision_to_lagged_sales",
+      "name": "Warranty provision to lagged sales",
+      "description": "Closing warranty provision divided by prior-year revenue, so that growth does not make a provision look light.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Closing provision for warranty / prior-year revenue from operations"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "lower_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (lag rule for warranty). Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "auto_warranty_accrual_rate_per_unit",
+      "name": "Warranty accrual per vehicle sold",
+      "description": "Warranty expense for the year divided by vehicles sold, in rupees per unit.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "currency",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "INR per unit"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Additions to warranty provision / units sold in the year"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "lower_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (warranty provisions). Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "auto_warranty_utilisation_to_accrual",
+      "name": "Warranty utilisation to accrual",
+      "description": "Warranty claims utilised in the year divided by amounts accrued; a persistent gap in either direction needs an explanation.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "number",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "ratio"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Utilised during the year / additions during the year (provision roll-forward)"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "neutral"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (roll-forward test). Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "auto_warranty_period_terms",
+      "name": "Warranty period and distance terms",
+      "description": "Warranty duration and distance cover offered, including any longer battery warranty on electric vehicles.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report",
+          "investor_presentation"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "warranty period",
+          "years or",
+          "km",
+          "battery warranty"
+        ],
+        "extraction_question": "What warranty period and distance cover does the company offer, and is any longer cover given on batteries?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "neutral"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (warranty tail length)."
+      }
+    },
+    {
+      "parameter_id": "auto_dev_cost_capitalisation_policy",
+      "name": "Development cost capitalisation policy",
+      "description": "Whether development cost is capitalised once the Ind AS 38 criteria are met or expensed as incurred.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "categorical",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ],
+        "allowed_values": [
+          {
+            "code": "capitalise_when_criteria_met",
+            "label": "Capitalised when Ind AS 38 criteria are met",
+            "definition": "Development spend is capitalised from the point technical feasibility and the other criteria are shown."
+          },
+          {
+            "code": "expense_as_incurred",
+            "label": "Expensed as incurred",
+            "definition": "All development spend is charged to profit or loss."
+          },
+          {
+            "code": "other",
+            "label": "Other or unclassified",
+            "definition": "Any wording that fits neither code; routed to review."
+          }
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "development expenditure",
+          "intangible assets under development",
+          "Ind AS 38",
+          "research and development"
+        ],
+        "extraction_question": "Is development expenditure capitalised, and from what point?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "neutral"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "code_is_other",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (capitalised development costs). Ease of manipulation (assessment): high, the criteria are judged."
+      }
+    },
+    {
+      "parameter_id": "auto_rd_capitalised_share",
+      "name": "Share of R&D capitalised",
+      "description": "Development cost capitalised in the year divided by total research and development spend.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Development cost capitalised in the year / total R&D expenditure (capitalised plus expensed)"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (capitalised development costs). Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "auto_intangibles_under_development_share",
+      "name": "Intangibles under development to total intangibles",
+      "description": "Share of intangibles still under development; a high share that stays high suggests costs held without amortisation.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "annual_report",
+          "results_xbrl"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Intangible assets under development / (intangible assets plus intangible assets under development)"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (R&D capitalisation). Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "auto_dev_cost_amortisation_life_years",
+      "name": "Development cost amortisation life",
+      "description": "Amortisation life of capitalised development cost, in years, compared with model life.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "number",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "years"
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "amortised over",
+          "development cost",
+          "useful life"
+        ],
+        "extraction_question": "Over how many years is capitalised development cost amortised?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (R&D capitalisation). Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "auto_tooling_useful_life_years",
+      "name": "Tooling and dies useful life",
+      "description": "Useful life used for tooling and dies, in years, compared with the model cycle.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "number",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "years"
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "tooling",
+          "dies",
+          "moulds",
+          "useful life"
+        ],
+        "extraction_question": "What useful life is used for tooling, dies and moulds?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (tooling and asset lives). Ease of manipulation (assessment): high, an estimate, no restatement."
+      }
+    },
+    {
+      "parameter_id": "auto_pli_income_recognition_line",
+      "name": "PLI incentive recognition line",
+      "description": "The income statement line in which production-linked incentive income is recognised.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "categorical",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ],
+        "allowed_values": [
+          {
+            "code": "other_income",
+            "label": "Other income",
+            "definition": "Incentive is shown in other income, outside revenue and EBITDA."
+          },
+          {
+            "code": "reduction_of_cost",
+            "label": "Reduction of cost",
+            "definition": "Incentive is deducted from the related cost, which lifts EBITDA."
+          },
+          {
+            "code": "revenue",
+            "label": "Part of revenue",
+            "definition": "Incentive is shown within revenue from operations."
+          },
+          {
+            "code": "deferred_grant",
+            "label": "Deferred and released over time",
+            "definition": "Incentive is deferred and recognised over the asset life or period of conditions."
+          },
+          {
+            "code": "other",
+            "label": "Other or unclassified",
+            "definition": "Any wording that fits none of the codes above; routed to review."
+          }
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "production linked incentive",
+          "PLI",
+          "government grant",
+          "incentive income"
+        ],
+        "extraction_question": "In which income statement line, and from what point, is PLI income recognised?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "neutral"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "code_is_other",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (government incentives such as PLI). Ease of manipulation (assessment): high, can be accrued before approval."
+      }
+    },
+    {
+      "parameter_id": "auto_pli_income_to_pbt",
+      "name": "PLI income to PBT",
+      "description": "Incentive income recognised in the year divided by profit before tax.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "PLI or government incentive income recognised / profit before tax"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (government incentives such as PLI). Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "auto_pli_receivable_to_income",
+      "name": "Government incentive receivable to income",
+      "description": "Incentive receivable from the government divided by incentive income recognised; a high ratio suggests income accrued ahead of approval.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Incentive receivable / incentive income recognised in the year"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (PLI timing). Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "auto_dispatch_to_registration_gap_ratio",
+      "name": "Dispatch to registration gap ratio",
+      "description": "Vehicles dispatched to dealers divided by annualised retail registrations, compared with the sector median and the company's own baseline.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "external_data",
+      "value_spec": {
+        "data_type": "number",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "ratio"
+      },
+      "source_spec": {
+        "strategy": "external_data",
+        "preferred_documents": [
+          "vahan_registrations",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "extraction_question": "What were dispatches to dealers and annualised retail registrations, by year?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.7,
+        "human_review_when": [
+          "registration_scope_unconfirmed",
+          "export_share_material",
+          "months_missing_in_year",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (outside data: dispatches and Vahan registrations). Ease of manipulation (assessment): high, a March push into the channel."
+      }
+    },
+    {
+      "parameter_id": "auto_march_share_of_annual_dispatches",
+      "name": "March share of annual dispatches",
+      "description": "Dispatches in the last month of the year divided by annual dispatches.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "external_data",
+        "preferred_documents": [
+          "investor_presentation",
+          "results_xbrl",
+          "vahan_registrations"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "extraction_question": "What were monthly dispatches, in particular March?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.7,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (channel timing). Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "auto_channel_stock_proxy",
+      "name": "Channel stock proxy",
+      "description": "Cumulative dispatches minus cumulative registrations, divided by annual dispatches.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "external_data",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "external_data",
+        "preferred_documents": [
+          "vahan_registrations",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "extraction_question": "What are cumulative dispatches and registrations?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.7,
+        "human_review_when": [
+          "registration_scope_unconfirmed",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (inventory at plants and in the channel). Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "auto_dealer_receivable_days",
+      "name": "Dealer receivable days",
+      "description": "Average receivable days on dealer sales, from the balance sheet and revenue.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "number",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "days"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "annual_report",
+          "results_xbrl"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Average trade receivables / revenue from operations x 365"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added. Ease of manipulation (assessment): medium."
+      }
+    },
+    {
+      "parameter_id": "auto_export_share_of_revenue",
+      "name": "Export share of revenue",
+      "description": "Export revenue divided by total revenue; needed to adjust the dispatch to registration gap.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Export revenue / revenue from operations"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "neutral"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (outside data: export)."
+      }
+    },
+    {
+      "parameter_id": "auto_finished_goods_inventory_days",
+      "name": "Finished goods inventory days",
+      "description": "Average finished goods divided by cost of goods sold, times 365.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "number",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "days"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "annual_report",
+          "results_xbrl"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Average finished goods / cost of goods sold x 365"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (inventory at plants and in the channel). Ease of manipulation (assessment): medium."
+      }
+    },
+    {
+      "parameter_id": "auto_inventory_cost_formula",
+      "name": "Inventory cost formula",
+      "description": "The cost formula applied to inventory. Ind AS 2 does not allow LIFO.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "categorical",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ],
+        "allowed_values": [
+          {
+            "code": "fifo",
+            "label": "First in, first out",
+            "definition": "Cost of the earliest purchases is charged first."
+          },
+          {
+            "code": "weighted_average",
+            "label": "Weighted average",
+            "definition": "Cost is the average of opening stock and purchases."
+          },
+          {
+            "code": "other",
+            "label": "Other or unclassified",
+            "definition": "Any wording that fits neither code, including any use of LIFO; always routed to review."
+          }
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "inventories are valued",
+          "weighted average",
+          "first in first out",
+          "lower of cost and net realisable value"
+        ],
+        "extraction_question": "What cost formula is used for inventories?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": true,
+        "peer_group": "custom",
+        "direction": "neutral",
+        "norm_rule": {
+          "type": "allowed_codes",
+          "accepted_codes": [
+            "fifo",
+            "weighted_average"
+          ],
+          "source": "Ind AS 2"
+        }
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "code_is_other",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (India has no LIFO)."
+      }
+    },
+    {
+      "parameter_id": "auto_inventory_nrv_writedown_share",
+      "name": "Inventory write-down to closing inventory",
+      "description": "Write-downs to net realisable value, net of reversals, divided by closing inventory.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "component_maker",
+          "passenger_vehicle_oem",
+          "two_wheeler_oem"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "(Write-down to NRV minus reversals) / closing inventory"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "lower_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (inventory). Ease of manipulation (assessment): medium."
+      }
+    },
+    {
+      "parameter_id": "ppe_weighted_average_useful_life_years",
+      "name": "PPE weighted average useful life",
+      "description": "Useful life of property, plant and equipment, compared with Schedule II rates.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "number",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "years"
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "useful life",
+          "Schedule II",
+          "depreciation"
+        ],
+        "extraction_question": "What useful lives are used for each class of property, plant and equipment, and do they differ from Schedule II?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (asset lives) and Added. Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "depreciation_rate_on_average_gross_block",
+      "name": "Depreciation rate on average gross block",
+      "description": "Depreciation divided by average gross block; a falling rate with no change in mix points to longer lives.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "annual_report",
+          "results_xbrl"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Depreciation expense / average gross block"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "lower_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added. Ease of manipulation (assessment): high."
+      }
+    },
+    {
+      "parameter_id": "capex_to_depreciation",
+      "name": "Capital expenditure to depreciation",
+      "description": "Capital expenditure divided by depreciation.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "number",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "ratio"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "annual_report",
+          "results_xbrl"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Additions to PPE and intangibles / depreciation and amortisation"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "neutral"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added."
+      }
+    },
+    {
+      "parameter_id": "receivable_days",
+      "name": "Receivable days",
+      "description": "Average trade receivables divided by revenue, times 365.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "number",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "days"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "annual_report",
+          "results_xbrl"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Average trade receivables / revenue from operations x 365"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (receivables). Ease of manipulation (assessment): medium."
+      }
+    },
+    {
+      "parameter_id": "ecl_cover_ratio",
+      "name": "Credit loss allowance cover",
+      "description": "Expected credit loss allowance divided by gross trade receivables.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Loss allowance on trade receivables / gross trade receivables"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "lower_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (provisioning) and Added. Ease of manipulation (assessment): medium."
+      }
+    },
+    {
+      "parameter_id": "other_income_to_pbt",
+      "name": "Other income to PBT",
+      "description": "Other income, including grants and incentives, divided by profit before tax.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "annual_report",
+          "results_xbrl"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Other income / profit before tax"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added."
+      }
+    },
+    {
+      "parameter_id": "government_grant_presentation",
+      "name": "Government grant presentation",
+      "description": "How government grants and incentives are presented.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "categorical",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ],
+        "allowed_values": [
+          {
+            "code": "other_income",
+            "label": "Other income",
+            "definition": "Grant is shown in other income."
+          },
+          {
+            "code": "reduction_of_cost",
+            "label": "Reduction of related cost",
+            "definition": "Grant is deducted from the cost it relates to."
+          },
+          {
+            "code": "part_of_revenue",
+            "label": "Part of revenue",
+            "definition": "Grant is shown within revenue from operations."
+          },
+          {
+            "code": "deferred_income",
+            "label": "Deferred and released over time",
+            "definition": "Grant is deferred and recognised over the period of conditions or asset life."
+          },
+          {
+            "code": "other",
+            "label": "Other or unclassified",
+            "definition": "Any wording that fits none of the codes above; routed to review."
+          }
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "government grant",
+          "subsidy",
+          "incentive",
+          "Ind AS 20"
+        ],
+        "extraction_question": "How are government grants and incentives presented?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "neutral"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "code_is_other",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (which profit line moves)."
+      }
+    },
+    {
+      "parameter_id": "contingent_liabilities_to_net_worth",
+      "name": "Contingent liabilities to net worth",
+      "description": "Contingent liabilities not provided for, divided by net worth.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "litigation",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Contingent liabilities not provided for / net worth"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (contingent liabilities)."
+      }
+    },
+    {
+      "parameter_id": "guarantees_given_to_net_worth",
+      "name": "Guarantees given to net worth",
+      "description": "Guarantees given for group entities and others, divided by net worth.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "governance",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Guarantees given / net worth"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (guarantees)."
+      }
+    },
+    {
+      "parameter_id": "related_party_loans_to_net_worth",
+      "name": "Related party loans to net worth",
+      "description": "Loans and advances to related parties, divided by net worth.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "governance",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Loans and advances to related parties / net worth"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (related party transactions, loans and guarantees)."
+      }
+    },
+    {
+      "parameter_id": "related_party_loan_interest_rate",
+      "name": "Interest rate on related party loans",
+      "description": "Interest earned on related party loans divided by average balance; compared with the company's own borrowing cost.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "governance",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Interest income on related party loans / average related party loans"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "lower_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (related party loans)."
+      }
+    },
+    {
+      "parameter_id": "related_party_sales_share",
+      "name": "Related party sales share",
+      "description": "Sales to related parties divided by revenue.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "governance",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Sales to related parties / revenue from operations"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (related party transactions)."
+      }
+    },
+    {
+      "parameter_id": "customer_director_overlap_flag",
+      "name": "Customer linked to a director",
+      "description": "Whether a named customer or counterparty matches a company in which a director holds another directorship, after expanding abbreviations (Trdg to Trading, Pvt to Private).",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "governance",
+      "value_spec": {
+        "data_type": "boolean",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report",
+          "notes_to_accounts"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 2,
+        "search_terms": [
+          "top five customers",
+          "other directorships",
+          "related party"
+        ],
+        "extraction_question": "Does any listed customer or counterparty match a director's other directorship, and is it in the related party table?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": false,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "entity_match_below_threshold_but_above_review_band",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case calibration (CAL-039, 041, 045 pattern). Ease of manipulation (assessment): low to medium, disclosed but easy to miss."
+      }
+    },
+    {
+      "parameter_id": "top5_customer_concentration",
+      "name": "Top five customer concentration",
+      "description": "Revenue from the five largest customers divided by revenue.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "percentage",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "percent"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Revenue from top five customers / revenue from operations"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added."
+      }
+    },
+    {
+      "parameter_id": "cumulative_cfo_to_pat",
+      "name": "Cumulative operating cash flow to profit",
+      "description": "Five-year cumulative operating cash flow divided by cumulative profit after tax.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "number",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "ratio"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "annual_report",
+          "results_xbrl"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Sum of cash flow from operations / sum of profit after tax, over available years"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "lower_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (cash conversion versus reported profit)."
+      }
+    },
+    {
+      "parameter_id": "accrual_ratio",
+      "name": "Accrual ratio",
+      "description": "Profit after tax minus operating cash flow, divided by average total assets.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "number",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "review_required"
+        ],
+        "unit": "ratio"
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "annual_report",
+          "results_xbrl"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "(Profit after tax minus cash flow from operations) / average total assets"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (extra analysis)."
+      }
+    },
+    {
+      "parameter_id": "policy_change_classification",
+      "name": "Classification of a policy change",
+      "description": "How a change in a policy or estimate between years is classified; a policy change labelled as an estimate change is a soft spot.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "categorical",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ],
+        "allowed_values": [
+          {
+            "code": "policy_change",
+            "label": "Accounting policy change",
+            "definition": "Applied retrospectively with restated comparatives under Ind AS 8."
+          },
+          {
+            "code": "estimate_change",
+            "label": "Accounting estimate change",
+            "definition": "Applied going forward only, with no restatement."
+          },
+          {
+            "code": "business_change",
+            "label": "Change in business",
+            "definition": "A new product or contract type; not an accounting change."
+          },
+          {
+            "code": "wording_only",
+            "label": "Wording only",
+            "definition": "Text changed with no change in substance."
+          },
+          {
+            "code": "reclassification",
+            "label": "Presentation or classification change",
+            "definition": "Comparatives reclassified, often with totals unchanged."
+          },
+          {
+            "code": "unclear",
+            "label": "Unclear",
+            "definition": "Cannot be told from the documents; routed to review."
+          }
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "notes_to_accounts",
+          "annual_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "change in accounting policy",
+          "change in accounting estimate",
+          "applied retrospectively",
+          "applied prospectively",
+          "comparatives have been restated",
+          "reclassified comparative"
+        ],
+        "extraction_question": "Between the prior and current year, how has the policy or estimate changed, and does the company call it a policy or estimate change?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": false,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "neutral"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "code_is_unclear",
+          "labelled_estimate_but_looks_like_policy",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (five kinds of change)."
+      }
+    },
+    {
+      "parameter_id": "restated_comparative_flag",
+      "name": "Restated comparative",
+      "description": "Whether the prior-year column in this year's report differs from what the previous report originally showed.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "financial_statement",
+      "value_spec": {
+        "data_type": "boolean",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "financial_statement",
+        "preferred_documents": [
+          "annual_report",
+          "results_xbrl"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "financial_line_item": "Prior-year figure in current report differs from the figure originally reported"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": false,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.9,
+        "human_review_when": [
+          "extraction_error_not_ruled_out",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Added (restatement check)."
+      }
+    },
+    {
+      "parameter_id": "auditor_opinion_type",
+      "name": "Auditor opinion type",
+      "description": "The type of opinion in the independent auditor's report.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "auditor",
+      "value_spec": {
+        "data_type": "categorical",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ],
+        "allowed_values": [
+          {
+            "code": "unmodified",
+            "label": "Unmodified",
+            "definition": "Clean opinion."
+          },
+          {
+            "code": "qualified",
+            "label": "Qualified",
+            "definition": "Opinion with an exception."
+          },
+          {
+            "code": "adverse",
+            "label": "Adverse",
+            "definition": "Financial statements do not give a true and fair view."
+          },
+          {
+            "code": "disclaimer",
+            "label": "Disclaimer",
+            "definition": "Auditor unable to form an opinion."
+          }
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "auditor_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "opinion",
+          "basis for opinion",
+          "qualified"
+        ],
+        "extraction_question": "What opinion does the auditor give?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": false,
+        "norm": true,
+        "peer_group": "custom",
+        "direction": "neutral",
+        "norm_rule": {
+          "type": "allowed_codes",
+          "accepted_codes": [
+            "unmodified"
+          ],
+          "source": "SA 700 and SA 705"
+        }
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "code_is_not_unmodified",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (auditor reports)."
+      }
+    },
+    {
+      "parameter_id": "key_audit_matter_areas",
+      "name": "Key audit matter areas",
+      "description": "The accounting areas listed as key audit matters, with the procedures the auditor describes.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "auditor",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "auditor_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "key audit matters",
+          "how our audit addressed"
+        ],
+        "extraction_question": "Which accounting areas are key audit matters and what did the auditor do about each?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": false,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "neutral"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (auditor reports)."
+      }
+    },
+    {
+      "parameter_id": "emphasis_of_matter_present",
+      "name": "Emphasis of matter present",
+      "description": "Whether the auditor includes an emphasis of matter paragraph, and on what.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "auditor",
+      "value_spec": {
+        "data_type": "boolean",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "auditor_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "emphasis of matter"
+        ],
+        "extraction_question": "Is there an emphasis of matter paragraph, and what is it about?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": false,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "emphasis_on_a_flagged_area",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (auditor reports)."
+      }
+    },
+    {
+      "parameter_id": "caro_adverse_remark_present",
+      "name": "CARO adverse remark present",
+      "description": "Whether the CARO report contains an adverse remark, such as defaults, fraud reporting or loans to related parties.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "auditor",
+      "value_spec": {
+        "data_type": "boolean",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "auditor_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "Companies (Auditor's Report) Order",
+          "clause",
+          "default",
+          "fraud"
+        ],
+        "extraction_question": "Does the CARO report contain any adverse remark or qualification, and under which clause?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": false,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (auditor reports)."
+      }
+    },
+    {
+      "parameter_id": "auditor_change_flag",
+      "name": "Auditor change",
+      "description": "Whether the statutory auditor changed during the year, and any reason given for a resignation.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "all"
+        ]
+      },
+      "category": "auditor",
+      "value_spec": {
+        "data_type": "boolean",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report",
+          "auditor_report"
+        ],
+        "evidence_required": true,
+        "minimum_evidence_items": 1,
+        "search_terms": [
+          "resigned",
+          "appointed as statutory auditor",
+          "casual vacancy"
+        ],
+        "extraction_question": "Did the statutory auditor change in the year, and what reason was disclosed?"
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": false,
+        "norm": false,
+        "peer_group": "custom",
+        "direction": "higher_is_concern"
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "change_without_stated_reason",
+          "no_exact_quote_match_on_cited_page",
+          "confidence_below_minimum",
+          "value_missing_in_a_year_where_peers_report_it"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0",
+        "status": "draft",
+        "effective_from": "2026-11-29",
+        "owner": "team",
+        "notes": "Origin: Case (auditor reports) and Added."
+      }
+    },
+    {
+      "parameter_id": "ecl_rates_overdue_receivables",
+      "name": "Expected credit loss rates and overdue receivables",
+      "description": "Provision rate on receivables and the overdue share, which drive profit before tax and working capital.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "percentage",
+        "unit": "percent",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "expected credit loss",
+          "ECL",
+          "impairment of trade receivables",
+          "overdue",
+          "ageing",
+          "provision for doubtful"
+        ],
+        "extraction_question": "What expected credit loss rate applies to receivables, and what share of receivables is overdue?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "lower_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 4. Judgement sensitivity: Very high. Calibration availability: Available. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "capitalised_costs",
+      "name": "Capitalised costs",
+      "description": "Costs moved from the income statement to the balance sheet, which lifts EBITDA and PBT in the short run.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "capitalised",
+          "capitalisation",
+          "development cost",
+          "capitalised during the year",
+          "intangible assets under development"
+        ],
+        "extraction_question": "Which costs does the company capitalise, under what criteria, and how much was capitalised in the year?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "higher_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 5. Judgement sensitivity: Very high. Calibration availability: Policy and partial balance-sheet proxies. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "inventory_nrv_obsolescence",
+      "name": "Inventory net realisable value and obsolescence",
+      "description": "Write-downs of inventory, which affect gross profit and asset values.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "net realisable value",
+          "NRV",
+          "obsolete",
+          "slow-moving",
+          "inventory write-down",
+          "provision for inventory"
+        ],
+        "extraction_question": "How does the company value inventory at net realisable value and provide for obsolete or slow-moving stock?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 9. Judgement sensitivity: High. Calibration availability: Total inventory only. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "fixed_overhead_absorption",
+      "name": "Fixed overhead absorption",
+      "description": "Fixed factory costs added to inventory, which shifts cost between inventory and gross profit.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "overhead",
+          "absorbed",
+          "fixed production overheads",
+          "normal capacity",
+          "abnormal"
+        ],
+        "extraction_question": "How are fixed production overheads absorbed into inventory, and what happens to unabsorbed overhead?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 10. Judgement sensitivity: High. Calibration availability: Partial. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "warranty_accrual_rate",
+      "name": "Warranty accrual rate",
+      "description": "Warranty provision as a share of sales, which drives PBT and liabilities.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "percentage",
+        "unit": "percent",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "warranty",
+          "warranty provision",
+          "product recall",
+          "warranty claims"
+        ],
+        "extraction_question": "What rate or basis does the company use to accrue warranty costs, and what is the accrual as a share of sales?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "lower_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 11. Judgement sensitivity: High for equipment makers. Calibration availability: Limited. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "useful_lives_residual_values",
+      "name": "Useful lives and residual values",
+      "description": "Assumptions that set depreciation, which affects EBIT, PBT, asset values and ROCE.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "useful life",
+          "useful lives",
+          "residual value",
+          "depreciation rate",
+          "estimated useful life"
+        ],
+        "extraction_question": "What useful lives and residual values does the company apply to each asset class, and did any change in the year?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 12. Judgement sensitivity: High. Calibration availability: Policy and PPE available. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "cwip_commissioning_impairment",
+      "name": "Capital work in progress: commissioning and impairment",
+      "description": "Assets under construction that are not yet depreciated, and when they start to be depreciated.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "capital work in progress",
+          "CWIP",
+          "under construction",
+          "commissioning",
+          "impairment of capital work"
+        ],
+        "extraction_question": "When does the company move assets from capital work in progress into use, and has it tested them for impairment?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 13. Judgement sensitivity: High. Calibration availability: Partial. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "customer_advances_contract_liabilities",
+      "name": "Customer advances and contract liabilities",
+      "description": "Cash received before revenue is earned, which affects revenue quality and working capital.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "currency",
+        "unit": "reported_currency",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "contract liabilities",
+          "advances from customers",
+          "customer advances",
+          "unearned revenue"
+        ],
+        "extraction_question": "How much has the company received in advances from customers, and how is it released to revenue?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 16. Judgement sensitivity: Medium-high. Calibration availability: Partial. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "bills_discounted_with_recourse",
+      "name": "Bills discounted with recourse",
+      "description": "Receivables sold to lenders while the company remains liable if they are not paid, which affects net debt.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "currency",
+        "unit": "reported_currency",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "bills discounted",
+          "discounted with recourse",
+          "recourse",
+          "bill discounting"
+        ],
+        "extraction_question": "How much of the company's receivables has it discounted with recourse, and how is that shown in the accounts?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "higher_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 17. Judgement sensitivity: Medium. Calibration availability: Available. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "related_party_loans_transactions",
+      "name": "Related-party loans and transactions",
+      "description": "Dealings with connected parties, which can move profit, cash and risk.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "governance",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "related party",
+          "loans to related parties",
+          "related party transactions",
+          "loans and advances to related"
+        ],
+        "extraction_question": "What loans and transactions does the company have with related parties, and on what terms?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "higher_is_concern",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 18. Judgement sensitivity: Medium. Calibration availability: Available. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "government_grants_other_income",
+      "name": "Government grants and other income",
+      "description": "Incentives and other income, which can lift EBITDA and PBT without operating sales.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "accounting_policy",
+      "value_spec": {
+        "data_type": "text",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "government grant",
+          "PLI",
+          "production linked incentive",
+          "other income",
+          "incentive"
+        ],
+        "extraction_question": "How does the company recognise government grants and incentives, and how much of other income do they make up?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 19. Judgement sensitivity: Medium. Calibration availability: Available. AI or human confirmation required."
+      }
+    },
+    {
+      "parameter_id": "deferred_tax_effective_tax_rate",
+      "name": "Deferred tax and effective tax rate",
+      "description": "Tax charge relative to profit before tax, which determines profit after tax.",
+      "applicability": {
+        "sectors": [
+          "Auto"
+        ],
+        "subsectors": [
+          "*"
+        ]
+      },
+      "category": "operating_metric",
+      "value_spec": {
+        "data_type": "percentage",
+        "unit": "percent",
+        "missing_statuses": [
+          "not_disclosed",
+          "not_applicable",
+          "ambiguous",
+          "review_required"
+        ]
+      },
+      "source_spec": {
+        "strategy": "evidence_search",
+        "preferred_documents": [
+          "annual_report"
+        ],
+        "search_terms": [
+          "deferred tax",
+          "effective tax rate",
+          "tax rate",
+          "tax expense"
+        ],
+        "extraction_question": "What effective tax rate does the company report, and what deferred tax items drive the difference from the statutory rate?",
+        "evidence_required": true,
+        "minimum_evidence_items": 1
+      },
+      "comparison_spec": {
+        "time_series": true,
+        "peer": true,
+        "norm": false,
+        "peer_group": "subsector",
+        "direction": "neutral",
+        "norm_rule": null
+      },
+      "quality_spec": {
+        "minimum_confidence": 0.8,
+        "human_review_when": [
+          "no_direct_evidence",
+          "low_confidence",
+          "policy_changed"
+        ]
+      },
+      "version": {
+        "definition_version": "1.0.0",
+        "status": "draft",
+        "effective_from": "FY2024-25",
+        "owner": "Blacklitt research",
+        "notes": "Rank 20. Judgement sensitivity: Medium. Calibration availability: Missing / partial. AI or human confirmation required."
+      }
+    }
+  ]
+}

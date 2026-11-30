@@ -50,20 +50,31 @@ def test_categorical_definition_requires_dropdown_values():
         validate_definition(definition)
 
 
-def test_supplied_parameter_list_is_valid_and_can_include_drafts():
-    parameter_file = Path(__file__).parents[1] / "parameters.json"
+def test_supplied_auto_parameter_registry_is_valid_and_can_include_drafts():
+    parameter_file = Path(__file__).parents[1] / "auto_parameters.json"
     registry = load_registry(parameter_file, active_only=False)
-    assert registry["registry_id"] == "parameters_registry"
-    assert len(registry["parameters"]) == 70
+    assert registry["registry_id"] == "blacklitt_auto_parameters"
+    assert len(registry["parameters"]) == 59
     assert {item["version"]["status"] for item in registry["parameters"]} == {"draft"}
+    assert {tuple(item["applicability"]["sectors"]) for item in registry["parameters"]} == {("Auto",)}
 
 
 def test_supplied_realty_parameter_list_is_valid_and_can_include_drafts():
     parameter_file = Path(__file__).parents[1] / "realty_parameters.json"
     registry = load_registry(parameter_file, active_only=False)
-    assert registry["registry_id"] == "realty_parameters_registry"
-    assert len(registry["parameters"]) == 53
+    assert registry["registry_id"] == "blacklitt_realty_parameters"
+    assert len(registry["parameters"]) == 65
     assert {item["version"]["status"] for item in registry["parameters"]} == {"draft"}
+    assert {tuple(item["applicability"]["sectors"]) for item in registry["parameters"]} == {("Realty",)}
+
+
+def test_supplied_capital_goods_parameter_registry_is_valid_and_can_include_drafts():
+    parameter_file = Path(__file__).parents[1] / "capital_goods_parameters.json"
+    registry = load_registry(parameter_file, active_only=False)
+    assert registry["registry_id"] == "blacklitt_capital_goods_parameters"
+    assert len(registry["parameters"]) == 54
+    assert {item["version"]["status"] for item in registry["parameters"]} == {"draft"}
+    assert {tuple(item["applicability"]["sectors"]) for item in registry["parameters"]} == {("Capital Goods",)}
 
 
 def test_auto_taxonomy_matches_the_current_company_universe():
