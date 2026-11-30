@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Blacklitt Sherlock</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232340d0'/%3E%3Cpath d='M3 4l5 4-5 4zM13 4L8 8l5 4z' fill='white'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/" aria-label="Blacklitt Sherlock home">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3l6 5-6 5zM14 3L8 8l6 5z"/></svg>
+      <span>Sherlock</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#/" data-nav="overview">Overview</a>
+      <a href="#/leads" data-nav="leads">Leads</a>
+      <a href="#/peers" data-nav="peers">Peer map</a>
+      <a href="#/companies" data-nav="companies">Companies</a>
+      <a href="#/review" data-nav="review" class="cta">Review <span aria-hidden="true">→</span></a>
+    </nav>
+  </header>
+  <div class="runbar">
+    <label><span>Analysis</span><select id="analysis-run" aria-label="Analysis run"></select></label>
+    <label><span>Parameters</span><select id="parameter-run" aria-label="Parameter run"></select></label>
+    <p>Read-only · every number links to its cited page</p>
+  </div>
+  <main id="view" tabindex="-1"><p class="muted">Loading…</p></main>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head"><h2 id="drawer-title"></h2><button id="drawer-close" aria-label="Close">✕</button></div>
+    <div id="drawer-body"></div>
+  </aside>
+  <script src="/app.js"></script>
+</body>
+</html>
