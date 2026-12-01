@@ -41,11 +41,11 @@ The system uses sector-specific parameter definition files:
 
 | Sector | Definition file | Current definitions |
 | --- | --- | ---: |
-| Auto | `auto_parameters_v5.json` | 59 |
-| Realty | `realty_parameters_v5.json` | 65 |
-| Capital Goods | `capital_goods_parameters_v5.json` | 54 |
+| Auto | `auto_parameters_v6_1.json` | 57 |
+| Realty | `realty_parameters_v6_1.json` | 65 |
+| Capital Goods | `capital_goods_parameters_v6_1.json` | 54 |
 
-Each file contains definitions only for its own sector. Definitions that are
+Each file contains definitions only for its own sector. These V6.1 registries are the only active sector registries. Definitions that are
 relevant to more than one sector are held separately within every applicable
 sector file, so a sector run does not mix unrelated definitions.
 
@@ -418,15 +418,15 @@ py -3 -m venv .venv
 
 ```powershell
 .venv\Scripts\blacklitt-data.exe parameterize `
-  --parameters auto_parameters_v5.json `
+  --parameters auto_parameters_v6_1.json `
   --analysis-run latest `
   --documents all `
   --sector Auto `
   --include-drafts
 ```
 
-Replace the parameter file and sector with `realty_parameters_v5.json` / `Realty`
-or `capital_goods_parameters_v5.json` / `Capital Goods` for the other sector
+Replace the parameter file and sector with `realty_parameters_v6_1.json` / `Realty`
+or `capital_goods_parameters_v6_1.json` / `Capital Goods` for the other sector
 runs.
 
 ### Verify isolated audit-qualification staging

@@ -24,6 +24,7 @@ NON_MODEL_REVIEW_REASONS = {
     "calculation_input_ambiguous",
     "calculation_inputs_missing",
     "calculation_not_possible",
+    "calculation_not_comparable",
 }
 
 

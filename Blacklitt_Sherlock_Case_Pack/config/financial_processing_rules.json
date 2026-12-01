@@ -33,15 +33,58 @@
     "calculate_only_from_explicit_calculation_specifications": true,
     "require_all_inputs_to_be_exact_standardised_statement_rows": true,
     "perform_supported_arithmetic_locally": true,
-    "supported_operations": ["add", "subtract", "multiply", "divide", "ratio"],
+    "supported_operations": [
+      "add",
+      "subtract",
+      "multiply",
+      "divide",
+      "average",
+      "sum_over_period"
+    ],
     "calculation_spec_format": {
-      "operation": "ratio",
+      "mode": "derived",
+      "engine": "expression_tree_v1",
       "inputs": [
-        {"financial_line_item": "Numerator row", "statement": "profit_and_loss"},
-        {"financial_line_item": "Denominator row", "statement": "profit_and_loss"}
+        {
+          "input_id": "numerator",
+          "label": "Numerator row",
+          "source_search_terms": [
+            "exact row label"
+          ],
+          "extraction_instruction": "Extract the reported value from the matching standardised row.",
+          "period": "year_end",
+          "unit": "reported_currency",
+          "scope": "same_entity_basis"
+        },
+        {
+          "input_id": "denominator",
+          "label": "Denominator row",
+          "source_search_terms": [
+            "exact row label"
+          ],
+          "extraction_instruction": "Extract the reported value from the matching standardised row.",
+          "period": "year_end",
+          "unit": "reported_currency",
+          "scope": "same_entity_basis"
+        }
       ],
-      "multiplier": 100,
-      "unit": "percentage"
+      "expression": {
+        "operation": "divide",
+        "arguments": [
+          {
+            "input": "numerator"
+          },
+          {
+            "input": "denominator"
+          }
+        ]
+      },
+      "scale_factor": 100,
+      "output_unit": "percent",
+      "missing_input_status": "not_disclosed",
+      "denominator_rule": "if_zero_or_negative_return_not_comparable",
+      "guards": [],
+      "aggregation": "none"
     },
     "missing_or_unresolved_input_action": "not_disclosed_with_local_diagnostic",
     "missing_or_unresolved_input_model_review": false,

@@ -52,16 +52,16 @@ def test_categorical_definition_requires_dropdown_values():
 
 
 def test_supplied_auto_parameter_registry_is_valid_and_can_include_drafts():
-    parameter_file = Path(__file__).parents[1] / "auto_parameters_v5.json"
+    parameter_file = Path(__file__).parents[1] / "auto_parameters_v6_1.json"
     registry = load_registry(parameter_file, active_only=False)
     assert registry["registry_id"] == "blacklitt_auto_parameters"
-    assert len(registry["parameters"]) == 59
+    assert len(registry["parameters"]) == 57
     assert {item["version"]["status"] for item in registry["parameters"]} == {"draft"}
     assert {tuple(item["applicability"]["sectors"]) for item in registry["parameters"]} == {("Auto",)}
 
 
 def test_supplied_realty_parameter_list_is_valid_and_can_include_drafts():
-    parameter_file = Path(__file__).parents[1] / "realty_parameters_v5.json"
+    parameter_file = Path(__file__).parents[1] / "realty_parameters_v6_1.json"
     registry = load_registry(parameter_file, active_only=False)
     assert registry["registry_id"] == "blacklitt_realty_parameters"
     assert len(registry["parameters"]) == 65
@@ -70,7 +70,7 @@ def test_supplied_realty_parameter_list_is_valid_and_can_include_drafts():
 
 
 def test_supplied_capital_goods_parameter_registry_is_valid_and_can_include_drafts():
-    parameter_file = Path(__file__).parents[1] / "capital_goods_parameters_v5.json"
+    parameter_file = Path(__file__).parents[1] / "capital_goods_parameters_v6_1.json"
     registry = load_registry(parameter_file, active_only=False)
     assert registry["registry_id"] == "blacklitt_capital_goods_parameters"
     assert len(registry["parameters"]) == 54
