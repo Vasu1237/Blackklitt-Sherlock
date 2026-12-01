@@ -33,14 +33,27 @@ your network.
 
 | View | What it shows | Built from |
 | --- | --- | --- |
-| Overview | The latest collection, analysis and parameter runs, with their headline counts | each store's `runs/*/summary.json` |
+| Overview | The pipeline for the selected run as six stages (collect → read and check → normalise → card → compare → review), plus every store's latest run | each store's `runs/*/summary.json` |
+| Engine | What the V6.1 engine did: definitions per calculation mode (derived, not applicable, direct extraction), how many cards were found, not disclosed or sent for review, what was recorded for each reason, and which inputs were most often missing | `observation_cards.jsonl`, `parameter_definitions.jsonl`, `summary.json` |
 | Leads | A triage list ordered by company, combining category changes year on year, practices held by under a quarter of peers, values outside a configured norm, and deterministic red flags | `comparisons/*.jsonl`, `red_flags.json` |
-| Peer map | One parameter as a company × year grid. Minority practices and numeric outliers (more than 3 scaled MADs from the peer median) are shaded; changes from the prior year are marked | `observation_cards.jsonl` |
+| Peer map | One parameter as a company × year grid. Minority practices and numeric outliers (more than 3 scaled MADs from the sub-group median) are shaded; changes from the prior year are marked. Only normalised values are compared, as in the pipeline | `observation_cards.jsonl` |
 | Companies | Every analysed report and its readiness gates. Each company-year page shows red flags, observation cards, the extracted statements with page links, and paragraph-level text changes between years | `analysis_store/runs/<RUN_ID>/companies/` |
 | Review queue | Cards the pipeline could not settle. Read the cited evidence, then mark the card supported, ambiguous or unsupported, optionally with the correct code | `review/review_queue.jsonl` plus `ui_store/` |
 
 Every value links to its observation card, and every citation opens the cited
 page from the analysis run's `pages.json` ledger.
+
+A card calculated by the V6.1 engine shows its expression tree with each
+resolved input in INR crore, plus a table of inputs with their reported value,
+unit, fact ID and page. A card whose calculation could not run shows the
+engine's local diagnostic: the reason, and which inputs were missing or
+ambiguous. A parameter's definition shows its calculation mode, its expression
+with each input's period, and its accepted methods. Those methods are listed in
+the registry but not yet checked automatically.
+
+Press `⌘K` (or `Ctrl+K`, or `/`) to jump to any view, company or parameter.
+`g` followed by `o`, `e`, `l`, `p`, `c` or `r` opens Overview, Engine, Leads,
+Peer map, Companies or Review.
 
 ## API
 
@@ -59,6 +72,7 @@ The front end uses a small JSON API, which is also handy for notebooks:
 | `GET /api/parameters/<run>/card/<card_id>` | One card |
 | `GET /api/parameters/<run>/comparisons/{time,peers,norms}` | Comparison rows |
 | `GET /api/parameters/<run>/leads` | The triage list |
+| `GET /api/parameters/<run>/engine` | Calculation modes, outcomes, recorded reasons and most-missed inputs |
 | `GET /api/parameters/<run>/review` | The review queue merged with saved decisions |
 | `POST /api/parameters/<run>/review/<queue_id>` | Saves `{decision, code?, note?, reviewer?}` |
 

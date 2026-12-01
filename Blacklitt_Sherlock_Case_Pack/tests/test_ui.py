@@ -210,3 +210,52 @@ def test_http_api_round_trip(ws: Workspace) -> None:
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_engine_summary_counts_modes_outcomes_and_diagnostics(tmp_path: Path) -> None:
+    run = tmp_path / "parameter_store" / "runs" / RUN_P
+    derived = {"parameter_id": "dso", "name": "dso", "value_spec": {"data_type": "number"},
+               "comparison_spec": {"peer": True, "time_series": True},
+               "acceptable_methods": [{"method_id": "avg", "method_name": "Average"}],
+               "calculation_spec": {"mode": "derived", "engine": "expression_tree_v1",
+                                    "expression": {"operation": "divide", "arguments": [{"input": "r"}, {"input": "s"}]}}}
+    na = {"parameter_id": "policy", "name": "policy", "value_spec": {"data_type": "categorical"},
+          "comparison_spec": {"peer": True, "time_series": True}, "calculation_spec": {"mode": "not_applicable"}}
+    ok = _card("AAA", "FY2025-26", value=40.0, parameter="dso")
+    ok["provenance"]["calculation"] = {"engine": "expression_tree_v1", "input_facts": [{"input_id": "r", "normalized_value_inr_crore": 10}]}
+    missing = _card("BBB", "FY2025-26", parameter="dso", status="not_disclosed")
+    missing["value"]["normalized_value"] = None
+    missing["quality"]["review_reasons"] = ["calculation_inputs_missing"]
+    missing["provenance"]["calculation_diagnostic"] = {"reason": "calculation_inputs_missing", "missing_input_ids": ["s"]}
+    _jsonl(run / "parameter_definitions.jsonl", [derived, na])
+    _jsonl(run / "observations" / "observation_cards.jsonl", [ok, missing, _card("AAA", "FY2025-26", code="x", parameter="policy")])
+    (run / "summary.json").write_text(json.dumps({"registry_id": "auto_v6_1", "financial_processing": {"facts_normalised_to_inr_crore": 9}}))
+    (run.parent / "LATEST").write_text(RUN_P)
+    ws = Workspace(parameter_store=tmp_path / "parameter_store")
+    engine = ws.engine()
+    assert engine["modes"] == {"derived": 1, "not_applicable": 1} and engine["methods_listed"] == 1
+    assert engine["calculated"] == 1 and engine["diagnostics"] == 1
+    assert engine["top_missing_inputs"] == [{"input_id": "s", "cards": 1}]
+    assert {"reason": "calculation_inputs_missing", "status": "not_disclosed", "cards": 1,
+            "example_card": missing["card_id"]} in engine["reasons"]
+    assert {p["parameter_id"]: p["mode"] for p in ws.parameter_summary()["parameters"]} == {"dso": "derived", "policy": "not_applicable"}
+
+
+def test_peer_matrix_never_compares_raw_reported_values(tmp_path: Path) -> None:
+    # V6.1 compares only common-basis (normalised) numbers; a raw figure must not enter peer stats.
+    run = tmp_path / "parameter_store" / "runs" / RUN_P
+    _jsonl(run / "parameter_definitions.jsonl", [{"parameter_id": "rev", "name": "rev", "value_spec": {"data_type": "number"},
+                                                  "comparison_spec": {"peer": True, "time_series": True}}])
+    cards = [_card(f"C{i}", "FY2025-26", value=100.0 + i, parameter="rev") for i in range(4)]
+    cards[0]["value"]["normalized_value"] = None  # raw only (unknown unit) -> must be left out
+    cards[0]["value"]["reported_value"] = 9_999_999.0
+    multi = _card("C9", "FY2025-26", parameter="rev")
+    multi["value"]["normalized_value"] = {"a": 1.0, "b": 2.0}
+    _jsonl(run / "observations" / "observation_cards.jsonl", cards + [multi])
+    (run / "summary.json").write_text("{}")
+    (run.parent / "LATEST").write_text(RUN_P)
+    matrix = Workspace(parameter_store=tmp_path / "parameter_store").peer_matrix("latest", "rev")
+    stats = matrix["stats"]["FY2025-26"]["pv_oem"]
+    assert stats["max"] == 103.0 and stats["min"] == 101.0
+    rows = {r["symbol"]: r for r in matrix["rows"]}
+    assert rows["C0"]["cells"]["FY2025-26"]["value"] is None and rows["C9"]["cells"]["FY2025-26"]["value"] is None

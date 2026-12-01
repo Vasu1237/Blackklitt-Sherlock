@@ -55,12 +55,20 @@ def _read_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def _value(card: dict[str, Any]) -> float | None:
-    value = card.get("value", {})
-    for key in ("normalized_value", "reported_value"):
-        candidate = value.get(key)
-        if isinstance(candidate, (int, float)) and not isinstance(candidate, bool):
-            return float(candidate)
+    """Common-basis number only, as the pipeline's comparisons use (V6.1).
+
+    A raw reported figure is never compared, and a multi-measure value (a dict
+    of named components) is not a single number.
+    """
+    candidate = card.get("value", {}).get("normalized_value")
+    if isinstance(candidate, (int, float)) and not isinstance(candidate, bool):
+        return float(candidate)
     return None
+
+
+def _mode(definition: dict[str, Any]) -> str:
+    spec = definition.get("calculation_spec") or definition.get("source_spec", {}).get("calculation_spec") or {}
+    return spec.get("mode") or ("legacy_formula" if spec else "none")
 
 
 @dataclass
@@ -216,6 +224,7 @@ class Workspace:
             by_param[card["parameter"]["id"]][card["status"]] += 1
         params = [
             {"parameter_id": d["parameter_id"], "name": d["name"], "category": d.get("category"),
+             "mode": _mode(d), "methods": len(d.get("acceptable_methods") or []),
              "description": d.get("description"), "data_type": d.get("value_spec", {}).get("data_type"),
              "status": d.get("version", {}).get("status"),
              "peer": d.get("comparison_spec", {}).get("peer"), "time_series": d.get("comparison_spec", {}).get("time_series"),
@@ -330,6 +339,43 @@ class Workspace:
                 "data_type": definition.get("value_spec", {}).get("data_type"),
                 "allowed_values": definition.get("value_spec", {}).get("allowed_values", []),
                 "periods": periods, "subgroups": subgroups, "stats": stats, "rows": rows}
+
+    def engine(self, run_id: str = "latest") -> dict[str, Any]:
+        """What the V6.1 engine did in this run: modes, outcomes and their reasons."""
+        run = self.run_dir("parameter", run_id)
+        definitions = self._cached_jsonl(run / "parameter_definitions.jsonl")
+        cards = self._cached_jsonl(run / "observations" / "observation_cards.jsonl")
+        summary = _read_json(run / "summary.json", {})
+        modes = Counter(_mode(d) for d in definitions)
+        mode_of = {d["parameter_id"]: _mode(d) for d in definitions}
+        outcomes: Counter = Counter()
+        reasons: Counter = Counter()
+        examples: dict[str, str] = {}
+        calculated = diagnostics = 0
+        for card in cards:
+            outcomes[(mode_of.get(card["parameter"]["id"], "none"), card["status"])] += 1
+            for reason in card["quality"].get("review_reasons", []):
+                reasons[(reason, card["status"])] += 1
+                examples.setdefault(reason, card["card_id"])
+            calculated += bool(card.get("provenance", {}).get("calculation"))
+            diagnostics += bool(card.get("provenance", {}).get("calculation_diagnostic"))
+        missing_inputs = Counter(
+            input_id for card in cards
+            for input_id in card.get("provenance", {}).get("calculation_diagnostic", {}).get("missing_input_ids", []))
+        return {
+            "run_id": run.name, "registry_id": summary.get("registry_id"),
+            "registry_version": summary.get("registry_version"),
+            "modes": dict(modes), "definitions": len(definitions),
+            "methods_listed": sum(bool(d.get("acceptable_methods")) for d in definitions),
+            "cards": len(cards), "status_counts": dict(Counter(c["status"] for c in cards)),
+            "outcomes": [{"mode": m, "status": s, "cards": n} for (m, s), n in sorted(outcomes.items())],
+            "reasons": [{"reason": r, "status": s, "cards": n, "example_card": examples.get(r)}
+                        for (r, s), n in reasons.most_common()],
+            "calculated": calculated, "diagnostics": diagnostics,
+            "top_missing_inputs": [{"input_id": k, "cards": v} for k, v in missing_inputs.most_common(8)],
+            "financial_processing": summary.get("financial_processing"),
+            "ai_review": summary.get("ai_review"), "counts": summary.get("counts", {}),
+        }
 
     def comparisons(self, run_id: str, kind: str, *, symbol: str | None = None,
                     parameter_id: str | None = None) -> list[dict[str, Any]]:

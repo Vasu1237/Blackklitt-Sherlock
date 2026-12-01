@@ -51,6 +51,7 @@ def _routes(ws: Workspace) -> list[Route]:
         ("GET", re.compile(r"^/api/parameters/(?P<run>[^/]+)/comparisons/(?P<kind>time|peers|norms)$"),
          lambda p, run, kind: ws.comparisons(run, kind, symbol=q(p, "symbol"), parameter_id=q(p, "parameter"))),
         ("GET", re.compile(r"^/api/parameters/(?P<run>[^/]+)/leads$"), lambda p, run: ws.leads(run)),
+        ("GET", re.compile(r"^/api/parameters/(?P<run>[^/]+)/engine$"), lambda p, run: ws.engine(run)),
         ("GET", re.compile(r"^/api/parameters/(?P<run>[^/]+)/review$"), lambda p, run: ws.review_queue(run)),
     ]
 
