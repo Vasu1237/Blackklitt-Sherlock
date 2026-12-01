@@ -16,13 +16,24 @@ dataset:
 
 Copy `config/parameters/mvp_parameters.json` and edit the copy. Every parameter
 must follow `config/parameters/parameter_definition.schema.json`. The three
-working registries are `auto_parameters.json`, `realty_parameters.json` and
-`capital_goods_parameters.json`. Each contains definitions for only its named
+working registries are `auto_parameters_v6_1.json`, `realty_parameters_v6_1.json` and
+`capital_goods_parameters_v6_1.json`. Each contains definitions for only its named
 sector. The loader accepts a versioned registry object or a plain JSON list.
 
+V6.1 calculation specifications use three explicit modes:
+
+- `not_applicable`: no calculation is required; the parameter follows its normal extraction strategy.
+- `direct_extraction`: extract the specified disclosure field using its source terms and extraction instruction.
+- `derived`: evaluate the `expression_tree_v1` locally from uniquely matched, standardised financial facts normalised to INR crore.
+
+The local evaluator supports `divide`, `multiply`, `add`, `subtract`, `average` and `sum_over_period`, plus multi-measure component expressions. Missing inputs are recorded as `not_disclosed`; ambiguous mappings are `review_required`. These diagnostics remain local and are not sent to Gemini. A derived value is only calculated when every required input can be resolved to the same company, financial year and scope. The current resolver uses standardised financial-statement facts; disclosures that exist only in narrative notes and cannot be mapped to such a fact remain unavailable for calculation.
+
+
 Use `financial_statement` when a parameter maps to an exact standardized line
-item. A financial formula may also use this strategy: the agent searches for
-its components and creates a cited review card rather than inventing a result.
+item. A financial formula may also use this strategy. When it includes an
+explicit `calculation_spec`, the agent calculates it locally only from exact,
+normalised statement rows; otherwise it records a local diagnostic rather than
+inventing a result.
 Use `evidence_search` for policies, explanations and disclosures. Use
 `external_data` for a source that has not yet been connected.
 
@@ -50,7 +61,7 @@ definitions against only Auto companies, run:
 
 ```powershell
 .venv\Scripts\blacklitt-data.exe parameterize `
-  --parameters auto_parameters.json `
+  --parameters auto_parameters_v6_1.json `
   --analysis-run latest `
   --documents all `
   --sector Auto `

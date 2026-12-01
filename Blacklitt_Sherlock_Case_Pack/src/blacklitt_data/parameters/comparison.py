@@ -6,12 +6,12 @@ from typing import Any
 
 
 def _value(card: dict[str, Any]) -> float | None:
+    """Return only a common-basis number; never compare a raw statement value."""
     value = card["value"]
     candidate = value.get("normalized_value")
     if isinstance(candidate, (int, float)):
         return float(candidate)
-    candidate = value.get("reported_value")
-    return float(candidate) if isinstance(candidate, (int, float)) else None
+    return None
 
 
 def time_comparisons(
@@ -86,8 +86,13 @@ def peer_comparisons(
                     }
                 )
             continue
-        counts = Counter(card["value"].get("normalized_code") for card in cards if card["value"].get("normalized_code"))
-        for card in cards:
+        categorical_cards = [card for card in cards if card["value"].get("normalized_code")]
+        if not categorical_cards:
+            # These are numeric cards without a safely normalised value.  They
+            # must not fall through into a meaningless categorical comparison.
+            continue
+        counts = Counter(card["value"]["normalized_code"] for card in categorical_cards)
+        for card in categorical_cards:
             code = card["value"].get("normalized_code")
             rows.append(
                 {

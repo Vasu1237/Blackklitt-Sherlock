@@ -1,5 +1,6 @@
 from blacklitt_data.parameters.observations import _evidence_cards
 from blacklitt_data.parameters.review import review_low_confidence_cards
+from blacklitt_data.gemini import GeminiError
 
 
 def _definition():
@@ -48,8 +49,55 @@ def test_only_cited_cards_below_point_72_are_sent_to_gemini():
     )
     assert len(records) == 1
     assert records[0]["status"] == "received"
-    assert records[0]["confidence"] == 0.71
+    assert records[0]["card_count"] == 1
+    assert records[0]["cards"][0]["confidence"] == 0.71
     assert len(prompts) == 1
+
+
+def test_routine_financial_diagnostics_stay_out_of_model_review():
+    card = _card(0.45)
+    card["quality"]["review_reasons"] = ["derived_metric_calculation_required"]
+    records = review_low_confidence_cards(
+        [card], {"revenue_method": _definition()}, threshold=0.72,
+        generate_fn=lambda *_args, **_kwargs: "should not be called",
+    )
+    assert records == []
+
+
+def test_review_calls_are_batched():
+    prompts = []
+
+    def fake_generate(prompt, *, model):
+        prompts.append((prompt, model))
+        return "supported"
+
+    cards = [_card() for _ in range(3)]
+    for index, card in enumerate(cards):
+        card["card_id"] = f"card-{index}"
+    records = review_low_confidence_cards(
+        cards, {"revenue_method": _definition()}, threshold=0.72,
+        generate_fn=fake_generate, batch_size=2,
+    )
+    assert [record["card_count"] for record in records] == [2, 1]
+    assert len(prompts) == 2
+
+
+def test_quota_error_defers_remaining_batches():
+    calls = []
+
+    def quota_limited(_prompt, *, model):
+        calls.append(model)
+        raise GeminiError(429, "Quota exceeded")
+
+    cards = [_card() for _ in range(3)]
+    for index, card in enumerate(cards):
+        card["card_id"] = f"card-{index}"
+    records = review_low_confidence_cards(
+        cards, {"revenue_method": _definition()}, threshold=0.72,
+        generate_fn=quota_limited, batch_size=2,
+    )
+    assert [record["status"] for record in records] == ["error", "deferred"]
+    assert len(calls) == 1
 
 
 def test_semantic_dropdown_mapping_is_kept_as_a_cited_candidate():

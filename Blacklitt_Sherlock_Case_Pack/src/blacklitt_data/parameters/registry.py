@@ -66,6 +66,89 @@ def validate_definition(definition: dict[str, Any]) -> None:
         if not source_spec.get("search_terms") or not source_spec.get("extraction_question"):
             raise ValueError(f"{parameter_id}: evidence_search requires search_terms and extraction_question")
 
+    calculation = definition.get("calculation_spec") or source_spec.get("calculation_spec")
+    if calculation is not None:
+        if not isinstance(calculation, dict):
+            raise ValueError(f"{parameter_id}: calculation_spec must be an object")
+        mode = calculation.get("mode")
+        if mode is None:
+            # Backward compatibility for existing user-defined registries.
+            if calculation.get("operation") not in {"add", "subtract", "multiply", "divide", "ratio"}:
+                raise ValueError(f"{parameter_id}: calculation_spec has an invalid operation")
+            inputs = calculation.get("inputs")
+            if not isinstance(inputs, list) or len(inputs) < 2:
+                raise ValueError(f"{parameter_id}: calculation_spec needs at least two inputs")
+            if any(not isinstance(item, dict) or not item.get("financial_line_item") for item in inputs):
+                raise ValueError(f"{parameter_id}: each calculation input needs financial_line_item")
+        elif mode == "not_applicable":
+            if calculation.get("engine") != "none":
+                raise ValueError(f"{parameter_id}: not_applicable calculation mode must use engine=none")
+        elif mode == "direct_extraction":
+            if calculation.get("engine") != "field_extraction_v1":
+                raise ValueError(f"{parameter_id}: direct_extraction must use field_extraction_v1")
+            if not calculation.get("source_field") or not calculation.get("source_search_terms"):
+                raise ValueError(f"{parameter_id}: direct_extraction requires source_field and source_search_terms")
+        elif mode == "derived":
+            if calculation.get("engine") != "expression_tree_v1":
+                raise ValueError(f"{parameter_id}: derived mode must use expression_tree_v1")
+            inputs = calculation.get("inputs")
+            if not isinstance(inputs, list) or not inputs:
+                raise ValueError(f"{parameter_id}: derived calculation requires inputs")
+            input_ids = [item.get("input_id") for item in inputs if isinstance(item, dict)]
+            if len(input_ids) != len(inputs) or any(not item for item in input_ids):
+                raise ValueError(f"{parameter_id}: every derived input requires input_id")
+            by_id: dict[str, dict[str, Any]] = {}
+            for item in inputs:
+                existing = by_id.get(item["input_id"])
+                if existing is not None and existing != item:
+                    raise ValueError(f"{parameter_id}: repeated input_id has conflicting definitions: {item['input_id']}")
+                by_id[item["input_id"]] = item
+            if any(not item.get("label") or not item.get("source_search_terms") for item in inputs):
+                raise ValueError(f"{parameter_id}: derived inputs require label and source_search_terms")
+
+            def validate_expression(node: Any) -> None:
+                if not isinstance(node, dict):
+                    raise ValueError(f"{parameter_id}: expression nodes must be objects")
+                if "input" in node:
+                    if node["input"] not in input_ids:
+                        raise ValueError(f"{parameter_id}: expression references unknown input {node['input']}")
+                    return
+                operation = node.get("operation")
+                arguments = node.get("arguments")
+                if operation not in {"divide", "multiply", "add", "subtract", "average", "sum_over_period"}:
+                    raise ValueError(f"{parameter_id}: unsupported expression operation {operation}")
+                if not isinstance(arguments, list) or len(arguments) < 2:
+                    raise ValueError(f"{parameter_id}: {operation} requires at least two arguments")
+                if operation == "divide" and len(arguments) != 2:
+                    raise ValueError(f"{parameter_id}: divide requires exactly two arguments")
+                if operation == "sum_over_period" and (
+                    len(arguments) != 2 or not isinstance(arguments[1], dict) or not isinstance(arguments[1].get("years"), int)
+                ):
+                    raise ValueError(f"{parameter_id}: sum_over_period requires an input and a years count")
+                for index, argument in enumerate(arguments):
+                    if operation == "sum_over_period" and index == 1:
+                        continue
+                    validate_expression(argument)
+
+            expression = calculation.get("expression")
+            if isinstance(expression, dict) and "components" in expression:
+                if not expression["components"]:
+                    raise ValueError(f"{parameter_id}: multi-measure expression requires components")
+                for component in expression["components"]:
+                    if not component.get("name") or not isinstance(component.get("expression"), dict):
+                        raise ValueError(f"{parameter_id}: each expression component requires name and expression")
+                    validate_expression(component["expression"])
+                    if not isinstance(component.get("scale_factor", 1), (int, float)):
+                        raise ValueError(f"{parameter_id}: component scale_factor must be numeric")
+            else:
+                validate_expression(expression)
+            if not isinstance(calculation.get("scale_factor", 1), (int, float)):
+                raise ValueError(f"{parameter_id}: scale_factor must be numeric")
+            if calculation.get("missing_input_status", "not_disclosed") not in MISSING_STATUSES:
+                raise ValueError(f"{parameter_id}: invalid missing_input_status")
+        else:
+            raise ValueError(f"{parameter_id}: invalid calculation mode {mode}")
+
     comparison = definition["comparison_spec"]
     _required(comparison, {"time_series", "peer", "norm", "peer_group"}, f"{parameter_id}.comparison_spec")
     if comparison["norm"] and not comparison.get("norm_rule"):

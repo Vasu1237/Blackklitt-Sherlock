@@ -7,11 +7,12 @@ from typing import Any, Callable
 
 from .comparison import norm_comparisons, peer_comparisons, time_comparisons
 from .evidence import build_evidence_chunks, load_company_universe
+from .financial_rules import DEFAULT_RULES_PATH, load_financial_processing_rules
 from .observations import build_observations, build_review_queue, collect_financial_facts
 from .registry import load_registry
 from .review import DEFAULT_CONFIDENCE_THRESHOLD, review_low_confidence_cards
 from .semantic import DEFAULT_EMBEDDING_MODEL, SemanticEvidenceIndex
-from .storage import write_database, write_financial_workbooks, write_jsonl
+from .storage import write_company_metadata, write_database, write_financial_workbooks, write_jsonl
 
 
 def _analysis_run(store: Path, run_id: str) -> Path:
@@ -32,10 +33,12 @@ def build_parameter_layer(
     ai_confidence_threshold: float = DEFAULT_CONFIDENCE_THRESHOLD,
     ai_model: str | None = None, semantic_retrieval: bool = False,
     semantic_model: str = DEFAULT_EMBEDDING_MODEL, progress: Callable[[str], None] = print,
+    financial_rules_file: Path = DEFAULT_RULES_PATH,
 ) -> dict[str, Any]:
     if document_scope not in {"analyzed", "all"}:
         raise ValueError("document_scope must be 'analyzed' or 'all'")
     registry = load_registry(parameter_file, active_only=not include_drafts)
+    financial_rules = load_financial_processing_rules(financial_rules_file)
     definitions = registry["parameters"]
     definition_map = {item["parameter_id"]: item for item in definitions}
     analysis_run = _analysis_run(analysis_store, analysis_run_id)
@@ -54,7 +57,7 @@ def build_parameter_layer(
         analysis_summary, companies, document_scope=document_scope, ingestion_store=ingestion_store,
     )
     progress("Standardizing financial facts and units")
-    financial_facts = collect_financial_facts(analysis_summary, companies)
+    financial_facts = collect_financial_facts(analysis_summary, companies, financial_rules=financial_rules)
     semantic_index = None
     if semantic_retrieval:
         progress("Building semantic evidence index")
@@ -93,6 +96,7 @@ def build_parameter_layer(
         peer_rows=peer_rows, norm_rows=norm_rows,
     )
     financial_workbooks = write_financial_workbooks(ingestion_store, financial_facts)
+    company_metadata = write_company_metadata(ingestion_store, financial_facts, financial_rules)
     financial_cards = [card for card in observations if definition_map[card["parameter"]["id"]]["source_spec"]["strategy"] == "financial_statement"]
     summary = {
         "parameter_run_id": run_id,
@@ -103,12 +107,24 @@ def build_parameter_layer(
         "document_scope": document_scope,
         "sector_filter": sector_filter,
         "included_drafts": include_drafts,
+        "financial_processing_rules": str(financial_rules_file.resolve()),
+        "financial_processing": {
+            "sector_analysis_presentation": financial_rules["sector_analysis_presentation"],
+            "facts_normalised_to_inr_crore": sum(
+                fact["normalization_status"] == "normalised_to_inr_crore" for fact in financial_facts
+            ),
+            "facts_with_assumed_consolidated_scope": sum(
+                fact["scope_assumed"] and fact["scope"] == "consolidated" for fact in financial_facts
+            ),
+        },
         "semantic_retrieval": {"enabled": semantic_retrieval, "model": semantic_model if semantic_retrieval else None,
                                "matches": len(semantic_index.audit_rows) if semantic_index else 0},
         "ai_review": {"enabled": ai_review, "confidence_threshold": ai_confidence_threshold,
                       "calls": len(ai_interactions),
                       "received": sum(item["status"] == "received" for item in ai_interactions),
-                      "errors": sum(item["status"] == "error" for item in ai_interactions)},
+                      "errors": sum(item["status"] == "error" for item in ai_interactions),
+                      "deferred": sum(item["status"] == "deferred" for item in ai_interactions),
+                      "cards_submitted": sum(item.get("card_count", 1) for item in ai_interactions)},
         "counts": {
             "parameter_definitions": len(definitions), "evidence_chunks": len(evidence),
             "applicable_parameter_definitions": len({card["parameter"]["id"] for card in observations}),
@@ -121,6 +137,7 @@ def build_parameter_layer(
             "run_directory": str(run_dir.resolve()),
             "parameter_database": str((run_dir / "warehouse.sqlite3").resolve()),
             "financial_workbooks": [str(path.resolve()) for path in financial_workbooks],
+            "company_metadata": [str(path.resolve()) for path in company_metadata],
             "observation_cards": str((run_dir / "observations" / "observation_cards.jsonl").resolve()),
             "semantic_matches": str((run_dir / "evidence" / "semantic_matches.jsonl").resolve()),
             "vector_store": str((run_dir / "vector_store").resolve()) if semantic_index else None,

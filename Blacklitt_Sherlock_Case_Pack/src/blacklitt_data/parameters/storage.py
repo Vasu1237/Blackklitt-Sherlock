@@ -115,9 +115,15 @@ def write_financial_workbooks(
         available = {(fact["scope"], fact["statement"]) for fact in facts}
         required = {(scope, statement) for scope, statement, _sheet in statement_sheets}
         if source == "calibration":
-            required = {("standalone", statement) for statement in ("balance_sheet", "profit_and_loss", "cash_flow")}
+            required = {("consolidated", statement) for statement in ("balance_sheet", "profit_and_loss", "cash_flow")}
         missing = required - available
         if missing:
+            # The fictional calibration packs contain comparative figures from the
+            # preceding financial year in some annual reports.  Those comparative
+            # extracts are not a complete primary statement set, so do not create
+            # a misleading partial workbook or block the observation-card run.
+            if source == "calibration":
+                continue
             labels = ", ".join(f"{scope} {statement}" for scope, statement in sorted(missing))
             raise ValueError(
                 f"Incomplete primary statements for {symbol} {period} ({source}): {labels}"
@@ -150,5 +156,54 @@ def write_financial_workbooks(
         )
         path.parent.mkdir(parents=True, exist_ok=True)
         workbook.save(path)
+        written.append(path)
+    return written
+
+
+def write_company_metadata(
+    document_store: Path, financial_facts: list[dict[str, Any]], financial_rules: dict[str, Any],
+) -> list[Path]:
+    """Write a compact, auditable statement-processing profile per company."""
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for fact in financial_facts:
+        grouped.setdefault(fact["symbol"], []).append(fact)
+    written: list[Path] = []
+    presentation = financial_rules["sector_analysis_presentation"]
+    for symbol, facts in sorted(grouped.items()):
+        company = facts[0]
+        periods: dict[str, dict[str, Any]] = {}
+        for fact in facts:
+            period = periods.setdefault(fact["period"], {
+                "reported_units": set(), "currencies": set(), "scopes": set(),
+                "scope_assumed_consolidated": False, "normalization_statuses": set(),
+            })
+            period["reported_units"].add(fact["reported_unit"])
+            period["currencies"].add(fact["currency"])
+            period["scopes"].add(fact["scope"])
+            period["scope_assumed_consolidated"] |= bool(fact["scope_assumed"] and fact["scope"] == "consolidated")
+            period["normalization_statuses"].add(fact["normalization_status"])
+        metadata = {
+            "schema_version": "1.0",
+            "company": {key: company[key] for key in ("symbol", "company_name", "isin", "sector", "subsector")},
+            "sector_analysis_presentation": {
+                "currency": presentation["currency"], "unit": presentation["unit"],
+                "inr_per_unit": presentation["inr_per_unit"],
+            },
+            "scope_default_when_unlabelled": financial_rules["scope_resolution"]["default_when_unlabelled"],
+            "periods": [
+                {
+                    "financial_year": period,
+                    "reported_units": sorted(values["reported_units"]),
+                    "currencies": sorted(values["currencies"]),
+                    "scopes": sorted(values["scopes"]),
+                    "scope_assumed_consolidated": values["scope_assumed_consolidated"],
+                    "normalization_statuses": sorted(values["normalization_statuses"]),
+                }
+                for period, values in sorted(periods.items())
+            ],
+        }
+        path = document_store / "companies" / symbol / "company_metadata.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
         written.append(path)
     return written

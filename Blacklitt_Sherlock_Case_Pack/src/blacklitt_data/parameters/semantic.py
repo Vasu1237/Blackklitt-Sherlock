@@ -59,7 +59,7 @@ class SemanticEvidenceIndex:
         model = self._encoder()
         for start in range(0, len(chunks), 128):
             batch = chunks[start:start + 128]
-            embeddings = model.encode_document(
+            embeddings = model.encode(
                 [item["text"] for item in batch], convert_to_numpy=True, normalize_embeddings=True,
             ).tolist()
             self._collection.upsert(
@@ -81,7 +81,7 @@ class SemanticEvidenceIndex:
             item["symbol"] == symbol and item["period"] == period for item in self._chunks.values()
         ):
             return []
-        query_embedding = self._encoder().encode_query(query, convert_to_numpy=True, normalize_embeddings=True)
+        query_embedding = self._encoder().encode(query, convert_to_numpy=True, normalize_embeddings=True)
         result = self._collection.query(
             query_embeddings=[query_embedding.tolist()],
             n_results=limit,
@@ -118,8 +118,8 @@ class SemanticEvidenceIndex:
             option_texts.append(" ".join(str(value) for value in phrases if value))
         from sentence_transformers import util
 
-        option_embeddings = model.encode_query(option_texts, convert_to_tensor=True, normalize_embeddings=True)
-        evidence_embeddings = model.encode_document(
+        option_embeddings = model.encode(option_texts, convert_to_tensor=True, normalize_embeddings=True)
+        evidence_embeddings = model.encode(
             [item["text"] for item in evidence], convert_to_tensor=True, normalize_embeddings=True,
         )
         scores = util.cos_sim(option_embeddings, evidence_embeddings)

@@ -60,6 +60,10 @@ def generate(prompt: str, *, model: str = DEFAULT_MODEL, retries: int = 2, base_
                 part.get("text", "") for part in candidates[0].get("content", {}).get("parts", [])
             ).strip()
         except GeminiError as error:
+            # A daily/request quota will not recover during this run.  Retrying it
+            # only burns time and can delay the rest of the investigation.
+            if error.status == 429 and "quota" in error.message.casefold():
+                raise
             if error.status not in RETRYABLE_STATUSES or attempt == retries:
                 raise
             time.sleep(base_delay * (2 ** attempt))
