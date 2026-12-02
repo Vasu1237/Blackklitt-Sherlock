@@ -440,6 +440,34 @@ runs.
 .venv\Scripts\blacklitt-data.exe verify-staged --run latest
 ```
 
+### Restrict a run to chosen document categories (optional)
+
+`collect`, `analyze` and `parameterize` accept `--document-types`, a comma-separated
+list of categories. Without it, every stage behaves as before. A restricted
+collection records its scope in `summary.json`, and `analyze` and `parameterize`
+inherit it, so the flag only needs to be given once.
+
+```powershell
+.venv\Scripts\blacklitt-data.exe collect `
+  --companies-file input\company_names_other_electrical.txt `
+  --years 3 --document-types financial_results,auditor_change
+
+.venv\Scripts\blacklitt-data.exe verify --run latest
+.venv\Scripts\blacklitt-data.exe analyze --run latest --no-docling
+.venv\Scripts\blacklitt-data.exe parameterize `
+  --parameters capital_goods_parameters_v6_1.json --analysis-run latest `
+  --documents all --sector "Capital Goods" --include-drafts
+```
+
+In a restricted run:
+
+- annual reports are not downloaded, and `financial_results` becomes the required
+  coverage type; excluded categories show as `excluded` in `coverage.csv`;
+- categories other than annual reports get a page-cited text ledger only, and the
+  parameter layer indexes that ledger as evidence;
+- annual-report statement extraction does not run, so no financial facts or V6.1
+  observation cards are produced. The registries and calculation logic are unchanged.
+
 ## 16. Current system boundary
 
 The system currently provides a complete path from exact company names to
