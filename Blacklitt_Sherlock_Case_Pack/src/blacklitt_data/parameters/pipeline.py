@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
+from ..classification import parse_document_types
 from .comparison import norm_comparisons, peer_comparisons, time_comparisons
 from .evidence import build_evidence_chunks, load_company_universe
 from .financial_rules import DEFAULT_RULES_PATH, load_financial_processing_rules
@@ -34,6 +35,7 @@ def build_parameter_layer(
     ai_model: str | None = None, semantic_retrieval: bool = False,
     semantic_model: str = DEFAULT_EMBEDDING_MODEL, progress: Callable[[str], None] = print,
     financial_rules_file: Path = DEFAULT_RULES_PATH,
+    document_types: Any = None,
 ) -> dict[str, Any]:
     if document_scope not in {"analyzed", "all"}:
         raise ValueError("document_scope must be 'analyzed' or 'all'")
@@ -43,6 +45,11 @@ def build_parameter_layer(
     definition_map = {item["parameter_id"]: item for item in definitions}
     analysis_run = _analysis_run(analysis_store, analysis_run_id)
     analysis_summary = json.loads((analysis_run / "summary.json").read_text(encoding="utf-8"))
+    # Scope: explicit flag, else the scope the analysis run was restricted to, else all.
+    scope = parse_document_types(document_types) or parse_document_types(analysis_summary.get("document_types"))
+    if scope is not None and "annual_report" not in scope:
+        # Annual-report cards and financial facts are out of scope for this run.
+        analysis_summary = {**analysis_summary, "results": []}
     run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
     run_dir = output_store / "runs" / run_id
     companies = load_company_universe(universe_file)
@@ -55,6 +62,7 @@ def build_parameter_layer(
     progress("Building searchable evidence records")
     evidence = build_evidence_chunks(
         analysis_summary, companies, document_scope=document_scope, ingestion_store=ingestion_store,
+        document_types=scope,
     )
     progress("Standardizing financial facts and units")
     financial_facts = collect_financial_facts(analysis_summary, companies, financial_rules=financial_rules)
@@ -145,6 +153,8 @@ def build_parameter_layer(
             "gemini_interactions": str((run_dir / "review" / "gemini_interactions.jsonl").resolve()),
         },
     }
+    if scope is not None:
+        summary["document_types"] = list(scope)
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     (output_store / "runs" / "LATEST").write_text(run_id, encoding="utf-8")

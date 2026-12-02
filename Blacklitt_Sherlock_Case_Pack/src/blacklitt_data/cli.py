@@ -31,6 +31,11 @@ def parser() -> argparse.ArgumentParser:
     collect.add_argument("--years", type=int, default=5)
     collect.add_argument("--store", type=Path, default=DEFAULT_STORE)
     collect.add_argument("--universe", type=Path, default=Path("company_universe.csv"))
+    collect.add_argument(
+        "--document-types", default=None,
+        help="comma-separated categories to collect, for example financial_results,auditor_change "
+             "(default: all categories)",
+    )
 
     verify = sub.add_parser("verify", help="check downloaded PDFs, hashes and annual-report coverage")
     verify.add_argument("--run", default="latest")
@@ -44,6 +49,11 @@ def parser() -> argparse.ArgumentParser:
     analyze.add_argument("--output", type=Path, default=Path("analysis_store"))
     analyze.add_argument("--symbol")
     analyze.add_argument("--no-docling", action="store_true")
+    analyze.add_argument(
+        "--document-types", default=None,
+        help="comma-separated categories to read (default: the scope recorded by the collection "
+             "run, else annual reports only)",
+    )
 
     calibration = sub.add_parser("calibration-import", help="split selected fictional case packs into annual-report runs")
     calibration.add_argument("--packs-root", type=Path, required=True)
@@ -89,6 +99,11 @@ def parser() -> argparse.ArgumentParser:
         "--financial-rules", type=Path, default=Path("config/financial_processing_rules.json"),
         help="financial-statement unit, scope and calculation rules JSON",
     )
+    parameterize.add_argument(
+        "--document-types", default=None,
+        help="comma-separated categories to index (default: the scope recorded by the analysis "
+             "run, else everything)",
+    )
 
     stage = sub.add_parser(
         "stage-source", help="download an isolated source without exposing it downstream"
@@ -128,7 +143,8 @@ def main(argv: list[str] | None = None) -> int:
             if db.execute("SELECT COUNT(*) FROM companies").fetchone()[0] == 0:
                 load_companies(db, args.universe)
             result = collect_documents(
-                db, args.companies_file, store=args.store, years=args.years, progress=print
+                db, args.companies_file, store=args.store, years=args.years, progress=print,
+                document_types=args.document_types,
             )
             print(json.dumps(result, indent=2))
             return 0 if result["ready_for_extraction"] else 1
@@ -144,9 +160,10 @@ def main(argv: list[str] | None = None) -> int:
                 symbol=args.symbol,
                 use_docling=not args.no_docling,
                 progress=print,
+                document_types=args.document_types,
             )
-            print(json.dumps(result, indent=2))
-            return 0 if result["ready"] == result["annual_reports_analyzed"] else 1
+            print(json.dumps({k: v for k, v in result.items() if k != "documents"}, indent=2))
+            return 0 if result["ready"] == result["annual_reports_analyzed"] and not result.get("documents_failed") else 1
         if args.command == "calibration-import":
             result = import_calibration_packs(
                 packs_root=args.packs_root, manifest_file=args.manifest,
@@ -171,6 +188,7 @@ def main(argv: list[str] | None = None) -> int:
                 semantic_retrieval=args.semantic_retrieval,
                 semantic_model=args.semantic_model,
                 financial_rules_file=args.financial_rules,
+                document_types=args.document_types,
                 progress=print,
             )
             print(json.dumps(result, indent=2))

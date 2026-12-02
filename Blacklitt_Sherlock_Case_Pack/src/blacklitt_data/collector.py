@@ -20,7 +20,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from .catalog import DocumentRecord, set_bse_code, upsert_document
-from .classification import DOCUMENT_TYPES, classify_document, fiscal_period, infer_period
+from .classification import DOCUMENT_TYPES, classify_document, fiscal_period, infer_period, parse_document_types
 
 
 NSE_ANNUAL_URL = "https://www.nseindia.com/api/annual-reports"
@@ -217,12 +217,14 @@ def _catalog_entry(db: sqlite3.Connection, company: Company, entry: dict[str, An
 def _collect_nse(
     db: sqlite3.Connection, company: Company, store: Path, years: int,
     entries: list[dict[str, Any]], errors: list[dict[str, Any]], session: requests.Session,
-    progress: Callable[[str], None],
+    progress: Callable[[str], None], allowed: tuple[str, ...] | None = None,
 ) -> None:
     progress(f"NSE: {company.company_name}")
-    payload = _json(session, NSE_ANNUAL_URL, {"index": "equities", "symbol": company.nse_symbol})
-    reports = payload.get("data", payload if isinstance(payload, list) else [])
-    reports = sorted(reports, key=lambda row: str(row.get("toYr", "")), reverse=True)[:years]
+    reports: list[dict[str, Any]] = []
+    if allowed is None or "annual_report" in allowed:
+        payload = _json(session, NSE_ANNUAL_URL, {"index": "equities", "symbol": company.nse_symbol})
+        reports = payload.get("data", payload if isinstance(payload, list) else [])
+        reports = sorted(reports, key=lambda row: str(row.get("toYr", "")), reverse=True)[:years]
     for row in reports:
         url = str(row.get("fileName") or "").strip()
         if not url:
@@ -273,6 +275,8 @@ def _collect_nse(
             doc_type = classify_document(source="nse", category=category, title=title, url=url)
             if not doc_type or doc_type == "annual_report":
                 continue
+            if allowed is not None and doc_type not in allowed:
+                continue
             seen.add(url)
             published = str(row.get("an_dt") or row.get("exchdisstime") or "")
             match = re.search(r"(20\d{2})", published)
@@ -296,6 +300,7 @@ def _collect_nse(
 def _collect_bse(
     db: sqlite3.Connection, company: Company, store: Path, years: int,
     entries: list[dict[str, Any]], errors: list[dict[str, Any]], progress: Callable[[str], None],
+    allowed: tuple[str, ...] | None = None,
 ) -> None:
     from engine import BSEClient, resolve
     from engine.fetcher import download_filing, filing_attachment_url, list_all_filings
@@ -318,7 +323,7 @@ def _collect_bse(
         for filing in filings:
             context = f"{filing.folder} {filing.category}"
             doc_type = classify_document(source="bse", category=context, title=filing.headline, url=filing.attachment)
-            if not doc_type:
+            if not doc_type or (allowed is not None and doc_type not in allowed):
                 continue
             match = re.search(r"(20\d{2})", str(filing.date))
             period = infer_period(f"{filing.headline} {filing.attachment}", int(match.group(1)) if match else None)
@@ -342,7 +347,8 @@ def _collect_bse(
 
 
 def _write_run(store: Path, run_id: str, companies: list[Company], years: int,
-               entries: list[dict[str, Any]], errors: list[dict[str, Any]]) -> dict[str, Any]:
+               entries: list[dict[str, Any]], errors: list[dict[str, Any]],
+               allowed: tuple[str, ...] | None = None) -> dict[str, Any]:
     run_dir = store / "runs" / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     hashes: dict[str, list[dict[str, Any]]] = {}
@@ -360,14 +366,32 @@ def _write_run(store: Path, run_id: str, companies: list[Company], years: int,
         for error in errors:
             stream.write(json.dumps(error, sort_keys=True) + "\n")
 
+    # Unrestricted runs require annual reports, exactly as before. A restricted run
+    # requires its primary evidence type instead, so readiness is never vacuous.
+    if allowed is None or "annual_report" in allowed:
+        primary = "annual_report"
+    else:
+        primary = "financial_results" if "financial_results" in allowed else None
     coverage = []
     for company in companies:
         own = [entry for entry in entries if entry["isin"] == company.isin]
         for document_type in DOCUMENT_TYPES:
+            if allowed is not None and document_type not in allowed:
+                coverage.append(
+                    {"company_name": company.company_name, "symbol": company.nse_symbol,
+                     "document_type": document_type, "required": False, "expected_periods": "",
+                     "documents": 0, "distinct_periods": 0, "sources": "", "status": "excluded"}
+                )
+                continue
             matching = [entry for entry in own if entry["document_type"] == document_type]
-            required = document_type == "annual_report"
-            expected = years if required else ""
-            status = ("complete" if len({x["reporting_period"] for x in matching}) >= years else "incomplete") if required else ("found" if matching else "not_found")
+            required = document_type == primary
+            expected = years if document_type == "annual_report" and required else ""
+            if document_type == "annual_report" and required:
+                status = "complete" if len({x["reporting_period"] for x in matching}) >= years else "incomplete"
+            elif required:
+                status = "complete" if matching else "incomplete"
+            else:
+                status = "found" if matching else "not_found"
             coverage.append(
                 {"company_name": company.company_name, "symbol": company.nse_symbol,
                  "document_type": document_type, "required": required, "expected_periods": expected,
@@ -387,6 +411,12 @@ def _write_run(store: Path, run_id: str, companies: list[Company], years: int,
         "ready_for_extraction": annual_complete and not errors,
         "run_folder": run_dir.resolve().as_posix(),
     }
+    if allowed is not None:
+        # Restricted-scope run: record the scope so later stages inherit it.
+        summary["document_types"] = list(allowed)
+        summary["required_document_type"] = primary
+        summary["annual_report_coverage_complete"] = annual_complete if primary == "annual_report" else None
+        summary["required_coverage_complete"] = annual_complete
     (run_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     (run_dir / "companies.json").write_text(json.dumps([asdict(c) for c in companies], indent=2), encoding="utf-8")
     (store / "runs" / "LATEST").write_text(run_id, encoding="utf-8")
@@ -394,9 +424,11 @@ def _write_run(store: Path, run_id: str, companies: list[Company], years: int,
 
 
 def collect_documents(db: sqlite3.Connection, companies_file: Path, store: Path = DEFAULT_STORE,
-                      years: int = 5, progress: Callable[[str], None] = print) -> dict[str, Any]:
+                      years: int = 5, progress: Callable[[str], None] = print,
+                      document_types: Iterable[str] | str | None = None) -> dict[str, Any]:
     if years < 1 or years > 10:
         raise ValueError("--years must be between 1 and 10")
+    allowed = parse_document_types(document_types)
     companies = exact_companies(db, read_company_names(companies_file))
     run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
     entries: list[dict[str, Any]] = []
@@ -408,12 +440,12 @@ def collect_documents(db: sqlite3.Connection, companies_file: Path, store: Path 
     try:
         for company in companies:
             try:
-                _collect_nse(db, company, store, years, entries, errors, session, progress)
+                _collect_nse(db, company, store, years, entries, errors, session, progress, allowed)
             except Exception as exc:
                 errors.append({"company_name": company.company_name, "source": "nse", "error": str(exc)})
             for attempt in range(1, 4):
                 try:
-                    _collect_bse(db, company, store, years, entries, errors, progress)
+                    _collect_bse(db, company, store, years, entries, errors, progress, allowed)
                     break
                 except Exception as exc:
                     if attempt == 3:
@@ -423,7 +455,7 @@ def collect_documents(db: sqlite3.Connection, companies_file: Path, store: Path 
                         time.sleep(attempt * 2)
     finally:
         session.close()
-    return _write_run(store, run_id, companies, years, entries, errors)
+    return _write_run(store, run_id, companies, years, entries, errors, allowed)
 
 
 def verify_run(store: Path = DEFAULT_STORE, run_id: str = "latest") -> dict[str, Any]:

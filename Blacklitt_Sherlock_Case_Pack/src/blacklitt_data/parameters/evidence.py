@@ -77,11 +77,14 @@ def _page_records(
 def build_evidence_chunks(
     analysis_summary: dict[str, Any], companies: dict[str, dict[str, str]],
     *, document_scope: str = "analyzed", ingestion_store: Path = Path("document_store"),
+    document_types: tuple[str, ...] | None = None,
 ) -> list[dict[str, Any]]:
     analysis_run_id = analysis_summary["analysis_run_id"]
     records: list[dict[str, Any]] = []
     indexed_files: set[str] = set()
-    for result in analysis_summary["results"]:
+    seen_hashes: set[str] = set()
+    annual_allowed = document_types is None or "annual_report" in document_types
+    for result in analysis_summary["results"] if annual_allowed else []:
         symbol = result["symbol"]
         if symbol not in companies:
             continue
@@ -97,6 +100,28 @@ def build_evidence_chunks(
         )
         indexed_files.add(source_file.casefold())
 
+    # Other categories already read by a restricted analysis run (page ledger reused,
+    # so these files are not extracted a second time).
+    for item in analysis_summary.get("documents", []):
+        if item["symbol"] not in companies:
+            continue
+        if document_types is not None and item["document_type"] not in document_types:
+            continue
+        pages_path = Path(item["output"]) / "document" / "pages.json"
+        if not pages_path.exists():
+            continue
+        source_file = str(Path(item["source_pdf"]).resolve())
+        records.extend(
+            _page_records(
+                json.loads(pages_path.read_text(encoding="utf-8")), company=companies[item["symbol"]],
+                period=str(item.get("period") or "unknown"), document_type=item["document_type"],
+                source=str(item.get("source") or "analysis"), source_file=source_file,
+                analysis_run_id=analysis_run_id,
+            )
+        )
+        indexed_files.add(source_file.casefold())
+        seen_hashes.add(str(item.get("sha256") or source_file.casefold()))
+
     if document_scope != "all":
         return records
 
@@ -106,12 +131,13 @@ def build_evidence_chunks(
         return records
     from pypdf import PdfReader
 
-    seen_hashes: set[str] = set()
     for line in manifest.read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
         item = json.loads(line)
         if item.get("status") != "downloaded" or item.get("symbol") not in companies:
+            continue
+        if document_types is not None and item.get("document_type") not in document_types:
             continue
         source_file = str(Path(item["local_path"]).resolve())
         digest = str(item.get("sha256") or source_file.casefold())

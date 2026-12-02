@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from typing import Iterable
 
 
 DOCUMENT_TYPES = (
@@ -12,6 +13,27 @@ DOCUMENT_TYPES = (
     "auditor_change",
     "credit_rating",
 )
+
+
+def parse_document_types(value: str | Iterable[str] | None) -> tuple[str, ...] | None:
+    """Validate an optional document-category restriction.
+
+    Returns None when no restriction applies (nothing given, or every category
+    named), so the default pipeline behaviour is unchanged.
+    """
+    if value is None:
+        return None
+    items = value.split(",") if isinstance(value, str) else list(value)
+    items = [str(item).strip().lower() for item in items if str(item).strip()]
+    if not items:
+        return None
+    unknown = [item for item in items if item not in DOCUMENT_TYPES]
+    if unknown:
+        raise ValueError(
+            f"Unknown document type(s): {', '.join(unknown)}. Allowed: {', '.join(DOCUMENT_TYPES)}"
+        )
+    selected = tuple(kind for kind in DOCUMENT_TYPES if kind in items)
+    return None if selected == DOCUMENT_TYPES else selected
 
 
 def _text(*values: object) -> str:
